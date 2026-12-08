@@ -1,0 +1,40 @@
+# Validation
+
+## Local checks
+
+```bash
+make deps
+make test
+make format
+make check
+```
+
+The offline tests cover existing model, lifecycle and inference paths plus profile resolution, native arguments, stale auto reports, native streaming benchmark metrics, sample eligibility, tie-breaking, cleanup after benchmark failure, pressure mapping, swap parsing and guard process identity checks. Tests use synthetic weights and HTTP responses; they do not prove model accuracy or native speed.
+
+## Native acceptance
+
+```bash
+make doctor
+make download
+make demo PROFILE=eco PROMPT='Write a small C function that adds two integers.'
+make benchmark PROFILE=balanced
+make optimize
+make demo PROFILE=auto PROMPT='Write a C++ thread pool.'
+```
+
+Confirm the native logs show Metal and the intended context, KV cache and MTP behavior. Confirm pressure telemetry, swap readings and guard logs on the target Mac. Test Cline independently. Do not intentionally induce critical pressure on a working machine. The guard's signal behavior is tested using mocks.
+
+## Security and limits
+
+The server is loopback-only and unauthenticated; other local processes can connect. The project uses explicit argument lists, validates model manifest metadata and checks new downloads. First-download trust rests on Hugging Face metadata and TLS, not independent publisher authentication. Generated code is not executed. Logs, output and models remain local. The project directory is trusted; process identity checks are not a security sandbox. The guard cannot guarantee memory availability, thermal limits or termination of an unresponsive process. External clients are not admission-controlled.
+
+## Delivery scope
+
+The source repository contains no model weights, environment, benchmark report, cache or log. The CI workflow runs lint and offline tests on macOS and Ubuntu. See the Actions tab for the status of the actual commit. Real model downloads, Metal inference, memory telemetry, coding-agent compatibility and benchmark results require validation on target hardware. Hosted runner checks do not establish native inference performance.
+
+## References
+
+- [llama.cpp server flags and native API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+- [Unsloth Qwen 4 guide](https://unsloth.ai/docs/models/qwen4)
+- [Apple XNU memory pressure implementation](https://github.com/apple-oss-distributions/xnu/blob/main/doc/vm/memorystatus_notify.md)
+- [Owner skills](https://github.com/paulocoutinhox/skills)

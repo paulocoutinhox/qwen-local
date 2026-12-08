@@ -1,0 +1,23 @@
+[project]
+name = "qwen-local"
+version = "0.4.1"
+description = "Local Qwen coding inference on Apple Silicon"
+requires-python = ">=3.12,<3.14"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 320
+target-version = "py312"
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+known-first-party = ["qwen_local", "fake_inference_handler"]

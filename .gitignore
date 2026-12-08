@@ -1,0 +1,35 @@
+# Operating system and editor state.
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vs/
+
+# Private local configuration.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Model weights and runtime output.
+/models/
+/.runtime/
+/output/
+*.gguf
+*.part
+*.log
+*.pid
+*.tmp
+
+# Python and build output.
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/

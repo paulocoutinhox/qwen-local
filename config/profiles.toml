@@ -1,0 +1,46 @@
+[defaults]
+profile = "balanced"
+quant = "UD-IQ3_XXS"
+port = 8080
+temperature = 0.2
+reasoning = "off"
+
+[eco]
+context = 4096
+threads = 2
+batch = 128
+microbatch = 64
+margin = 6144
+max_tokens = 1024
+mtp = false
+kv_type = "q8_0"
+
+[balanced]
+context = 8192
+threads = 4
+batch = 512
+microbatch = 256
+margin = 4096
+max_tokens = 2048
+mtp = false
+kv_type = "q8_0"
+
+[performance]
+context = 8192
+threads = "auto"
+batch = 1024
+microbatch = 512
+margin = 3072
+max_tokens = 2048
+mtp = true
+kv_type = "q8_0"
+
+[maximum]
+context = 16384
+threads = "auto"
+batch = 2048
+microbatch = 512
+margin = 2048
+max_tokens = 4096
+mtp = true
+kv_type = "q8_0"

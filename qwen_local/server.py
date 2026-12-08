@@ -101,7 +101,7 @@ def status() -> None:
         return
 
     readiness = "ready" if healthy(state["port"]) else "not ready"
-    print(f'PID {state["pid"]}: {readiness}; {base_url(state["port"])}/v1')
+    print(f"PID {state['pid']}: {readiness}; {base_url(state['port'])}/v1")
     print(json.dumps(state["config"], indent=2))
 
 

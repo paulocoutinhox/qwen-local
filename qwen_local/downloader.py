@@ -65,7 +65,7 @@ def download(settings: Settings) -> None:
                 continue
 
             partial = directory / f"{name}.part"
-            url = f'https://huggingface.co/{REPO}/resolve/{manifest["revision"]}/{settings.quant}/{name}'
+            url = f"https://huggingface.co/{REPO}/resolve/{manifest['revision']}/{settings.quant}/{name}"
             if not partial.exists() or partial.stat().st_size != entry["size"]:
                 command = ["curl", "--disable", "--fail", "--location", "--proto", "=https", "--proto-redir", "=https", "--retry", "3", "--connect-timeout", "30", "--speed-limit", "1024", "--speed-time", "120", "--continue-at", "-", "--output", str(partial), url]
                 subprocess.run(command, check=True, timeout=86400)

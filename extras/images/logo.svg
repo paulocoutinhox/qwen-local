@@ -1,14 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 240" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 132" role="img" aria-labelledby="title desc">
   <title id="title">Qwen Local</title>
+  <desc id="desc">A geometric Q containing code brackets and a local compute node, followed by Qwen Local and Code. Locally.</desc>
   <defs>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#a78bfa"/>
-      <stop offset="1" stop-color="#5eead4"/>
+    <linearGradient id="compute" x1="0" y1="0" x2="124" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8055e5"/>
+      <stop offset=".55" stop-color="#5952d7"/>
+      <stop offset="1" stop-color="#069eb8"/>
     </linearGradient>
+    <style>
+      .wordmark { fill: #253047; }
+      .tagline { stroke: #58647a; }
+      @media (prefers-color-scheme: dark) {
+        .wordmark { fill: #eef2ff; }
+        .tagline { stroke: #aab6cb; }
+      }
+    </style>
   </defs>
-  <rect x="8" y="8" width="824" height="224" rx="38" fill="#111827"/>
-  <rect x="46" y="42" width="156" height="156" rx="36" fill="#20283b" stroke="url(#accent)" stroke-width="5"/>
-  <path d="m82 88 36 32-36 32m57 0h30" fill="none" stroke="url(#accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="236" y="128" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="700" fill="#f8fafc">Qwen <tspan fill="#a78bfa">Local</tspan></text>
-  <text x="240" y="173" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" letter-spacing="4" fill="#cbd5e1">CODE. LOCALLY.</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 35 76 9H44L9 43V88L43 120H77L110 88V61" stroke="url(#compute)" stroke-width="14"/>
+    <path d="m77 89 38 35" stroke="#069eb8" stroke-width="13"/>
+    <path d="M40 48 24 65l16 17m37-34 16 17-16 17" stroke="#7561dc" stroke-width="7"/>
+    <path d="m65 46-13 38" stroke="#069eb8" stroke-width="6"/>
+    <circle cx="110" cy="41" r="9" stroke="#069eb8" stroke-width="6"/>
+  </g>
+  <path class="wordmark" fill="#253047" d="M172.1 79.9C175.7 79.9 179 79.3 182.1 78.2L186.5 83.7H197.1L189.2 73.9C195.2 68.9 198.9 60.9 198.9 50.7C198.9 32.6 187.4 21.3 172.1 21.3C156.9 21.3 145.4 32.6 145.4 50.7C145.4 68.6 156.9 79.9 172.1 79.9ZM167.6 59.5 175.1 69.3C174.1 69.5 173.2 69.6 172.1 69.6C163.4 69.6 157.2 62.7 157.2 50.7C157.2 38.6 163.4 31.7 172.1 31.7C180.9 31.7 187.1 38.6 187.1 50.7C187.1 57.2 185.3 62.2 182.2 65.5L177.5 59.5ZM212.6 79H224.2L228.9 63C229.9 59.6 230.8 56 231.7 52.5C232.6 56 233.6 59.6 234.5 63L239.2 79H250.8L263.2 38.8H251.3L247.6 52.8C246.4 57.6 245.4 62.7 244.3 67.7C243.1 62.7 241.9 57.6 240.6 52.8L236.8 38.8H226.7L222.8 52.8C221.6 57.6 220.3 62.7 219.1 67.7C218 62.7 216.9 57.6 215.7 52.8L212 38.8H200.3ZM284.5 79.9C294.2 79.9 302 74.4 303.5 66.4H293.2C292.2 69.5 289.2 71.5 284.8 71.5C278.9 71.5 275.5 67.7 275.3 61.7H303.9V58.7C303.9 46.4 295.9 37.9 284.1 37.9C272.5 37.9 264.4 46.7 264.4 58.9C264.4 71.2 272.3 79.9 284.5 79.9ZM275.4 54.5C276 49.5 279.3 46.4 284.3 46.4C289.4 46.4 292.7 49.5 293.3 54.5ZM319.6 56.6C319.6 50.4 322.9 47.6 327.5 47.6C332.2 47.6 334.9 50.5 334.9 55.9V79H346.1V53.8C346.1 43.7 340.6 37.9 332 37.9C326.2 37.9 322.2 40.5 319.4 45.1V38.8H308.4V79H319.6Z"/>
+  <path fill="#7761d8" d="M369.8 79H407.3V68.9H381.6V22.3H369.8ZM430.1 79.9C442.4 79.9 450.6 71.5 450.6 58.9C450.6 46.3 442.4 37.9 430.1 37.9C418 37.9 409.7 46.3 409.7 58.9C409.7 71.5 418 79.9 430.1 79.9ZM430.1 70.8C424.7 70.8 421 66.4 421 58.9C421 51.4 424.7 47 430.1 47C435.6 47 439.3 51.4 439.3 58.9C439.3 66.4 435.6 70.8 430.1 70.8ZM473.7 79.9C484.4 79.9 492.1 73.2 492.6 63.9H481.7C480.9 68.1 478.4 70.8 473.9 70.8C468.2 70.8 464.8 66.2 464.8 58.9C464.8 51.6 468.2 46.9 473.9 46.9C478.3 46.9 481.2 49.7 481.7 53.8H492.6C491.9 44.5 484.3 37.9 473.7 37.9C461.6 37.9 453.5 46.5 453.5 58.9C453.5 71.4 461.6 79.9 473.7 79.9ZM509.4 79.7C515.5 79.7 519 77.2 521.1 73.3H521.3V79H532.3V51.7C532.3 43.1 525.9 37.9 514.9 37.9C503.9 37.9 497.3 43.2 496.8 51.5H507.4C507.7 48.4 510.4 46.3 514.6 46.3C518.7 46.3 521.2 48.3 521.2 51.3V51.6C521.2 54.2 518.6 54.5 511.2 55.2C502.9 56 495.5 58.6 495.5 67.7C495.5 75.7 501.3 79.7 509.4 79.7ZM512.5 71.9C508.7 71.9 506.3 70.2 506.3 67.3C506.3 64.1 509.3 62.7 513.2 62.1C516.8 61.5 520 61 521.3 60.3V64.3C521.3 68.6 517.9 71.9 512.5 71.9ZM549.9 22.3H538.7V79H549.9Z"/>
+  <g class="tagline" fill="none" stroke="#58647a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M159 98Q156 94 151 96T146 104 151 112Q156 114 159 110 M175 96Q168 96 168 104T175 112 182 104 175 96Z M192 96V112H197Q205 112 205 104T197 96Z M226 96H214V112H226M214 104H224 M235 112h.1 M254 96V112H265 M281 96Q274 96 274 104T281 112 288 104 281 96Z M311 98Q308 94 303 96T298 104 303 112Q308 114 311 110 M320 112 327 96 334 112M323 106H331 M344 96V112H355 M365 96V112H376 M385 96 392 104 399 96M392 104V112 M408 112h.1"/>
+  </g>
 </svg>

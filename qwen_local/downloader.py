@@ -4,24 +4,25 @@ import subprocess
 import urllib.request
 
 from qwen_local.json_store import write_json
-from qwen_local.model_store import REPO, checksum, load_manifest, model_dir, model_files, shard_names, validate_manifest
+from qwen_local.model_store import checksum, load_manifest, model_dir, model_files, model_repo, remote_name, shard_names, validate_manifest
 from qwen_local.paths import GIB
 from qwen_local.project_lock import project_lock
 from qwen_local.settings import Settings
 
 
 def fetch_manifest(settings: Settings) -> dict:
-    url = f"https://huggingface.co/api/models/{REPO}?blobs=true"
+    repo = model_repo(settings)
+    url = f"https://huggingface.co/api/models/{repo}?blobs=true"
     with urllib.request.urlopen(url, timeout=60) as response:
         metadata = json.load(response)
 
     siblings = {item["rfilename"]: item for item in metadata["siblings"]}
     files = {}
     for name in shard_names(settings):
-        item = siblings[f"{settings.quant}/{name}"]
+        item = siblings[remote_name(settings, name)]
         files[name] = {"size": item["size"], "sha256": item["lfs"]["sha256"]}
 
-    manifest = {"repo": REPO, "quant": settings.quant, "revision": metadata["sha"], "files": files}
+    manifest = {"repo": repo, "quant": settings.quant, "revision": metadata["sha"], "files": files}
     validate_manifest(settings, manifest)
     return manifest
 
@@ -56,8 +57,9 @@ def download(settings: Settings) -> None:
 
             remaining += entry["size"] - partial_size
 
-        if remaining and shutil.disk_usage(directory).free < remaining + 10 * GIB:
-            raise RuntimeError("Not enough disk space for download plus 10 GiB reserve.")
+        reserve = 10 if settings.model == "qwen4" else 2
+        if remaining and shutil.disk_usage(directory).free < remaining + reserve * GIB:
+            raise RuntimeError(f"Not enough disk space for download plus {reserve} GiB reserve.")
 
         for name, entry in manifest["files"].items():
             final = directory / name
@@ -65,7 +67,7 @@ def download(settings: Settings) -> None:
                 continue
 
             partial = directory / f"{name}.part"
-            url = f"https://huggingface.co/{REPO}/resolve/{manifest['revision']}/{settings.quant}/{name}"
+            url = f"https://huggingface.co/{model_repo(settings)}/resolve/{manifest['revision']}/{remote_name(settings, name)}"
             if not partial.exists() or partial.stat().st_size != entry["size"]:
                 command = ["curl", "--disable", "--fail", "--location", "--proto", "=https", "--proto-redir", "=https", "--retry", "3", "--connect-timeout", "30", "--speed-limit", "1024", "--speed-time", "120", "--continue-at", "-", "--output", str(partial), url]
                 subprocess.run(command, check=True, timeout=86400)

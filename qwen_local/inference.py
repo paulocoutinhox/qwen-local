@@ -7,7 +7,7 @@ import time
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-from qwen_local.local_http import ALIAS, connection
+from qwen_local.local_http import connection
 from qwen_local.settings import Settings
 
 SYSTEM_PROMPT = "You are an expert software engineer. Write correct, maintainable code. Answer in the user's language. Source code and comments must be in English."
@@ -56,7 +56,7 @@ def validate_request(prompt: str, output: Path | None) -> None:
 def generate(settings: Settings, prompt: str, output: Path | None = None) -> None:
     validate_request(prompt, output)
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
-    payload = {"model": ALIAS, "messages": messages, "temperature": settings.temperature, "max_tokens": settings.max_tokens, "stream": True, "stream_options": {"include_usage": True}}
+    payload = {"model": settings.alias, "messages": messages, "temperature": settings.temperature, "max_tokens": settings.max_tokens, "stream": True, "stream_options": {"include_usage": True}}
     headers = {"Content-Type": "application/json", "Authorization": "Bearer local"}
 
     start_time = time.perf_counter()

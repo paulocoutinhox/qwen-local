@@ -1,9 +1,10 @@
 [project]
 name = "qwen-local"
-version = "0.4.1"
-description = "Local Qwen coding inference on Apple Silicon"
+version = "0.5.0"
+description = "Local Qwen coding inference with llama.cpp"
 requires-python = ">=3.15,<3.16"
 dependencies = []
+license = "MIT"
 
 [tool.uv]
 package = false

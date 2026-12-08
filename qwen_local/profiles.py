@@ -20,7 +20,7 @@ def read_profiles() -> dict:
 def fingerprint(quant: str) -> dict:
     binary = shutil.which("llama-server")
     if not binary:
-        raise RuntimeError("llama-server missing. Run make install.")
+        raise RuntimeError("llama-server missing. Install llama.cpp and add llama-server to PATH.")
 
     binary_path = Path(binary).resolve()
     binary_stat = binary_path.stat()

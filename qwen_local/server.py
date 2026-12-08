@@ -9,7 +9,7 @@ from qwen_local.json_store import write_json
 from qwen_local.local_http import base_url, healthy, port_free
 from qwen_local.model_store import model_files
 from qwen_local.paths import LOG, ROOT, STATE
-from qwen_local.process_state import owned_state, process_identity, terminate
+from qwen_local.process_state import detached_options, owned_state, process_identity, terminate
 from qwen_local.runtime import runtime_check, runtime_environment, server_command
 from qwen_local.settings import Settings
 
@@ -46,7 +46,7 @@ def start(settings: Settings) -> dict | None:
     try:
         LOG.write_text("", encoding="utf-8")
         with LOG.open("a", encoding="utf-8") as log:
-            process = Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, env=runtime_environment())
+            process = Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **detached_options(), env=runtime_environment())
 
         identity = process_identity(process.pid)
         if not identity or process.poll() is not None:

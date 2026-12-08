@@ -25,7 +25,7 @@ class FakeInferenceHandler(BaseHTTPRequestHandler):
             self.wfile.write(b'data: {"stop":true,"timings":{"predicted_n":128,"predicted_per_second":50.0,"prompt_per_second":300.0},"truncated":false}\n\n')
             return
 
-        if payload["model"] != "qwen4":
+        if payload["model"] not in ("qwen4", "qwen-coder"):
             self.send_error(400)
             return
 

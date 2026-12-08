@@ -1,5 +1,6 @@
 import io
 import os
+import sys
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -37,7 +38,7 @@ class SettingsTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True), patch.object(cli, "project_lock"), patch.object(cli, "model_files", return_value=[Path("/tmp/model with spaces.gguf")]), patch.object(cli.server, "start") as start, redirect_stdout(output):
             self.assertEqual(cli.main(["command"]), 0)
 
-        self.assertIn("'/tmp/model with spaces.gguf'", output.getvalue())
+        self.assertIn("'/tmp/model with spaces.gguf'" if sys.platform != "win32" else "model with spaces.gguf", output.getvalue())
         start.assert_not_called()
 
     def test_native_environment_cannot_override_project_flags(self):

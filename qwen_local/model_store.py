@@ -7,6 +7,15 @@ from qwen_local.paths import ROOT
 from qwen_local.settings import Settings
 
 REPO = "unsloth/Qwen4-35B-A3B-GGUF"
+SMALL_REPO = "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF"
+
+
+def model_repo(settings: Settings) -> str:
+    return REPO if settings.model == "qwen4" else SMALL_REPO
+
+
+def remote_name(settings: Settings, name: str) -> str:
+    return f"{settings.quant}/{name}" if settings.model == "qwen4" else name
 
 
 def model_dir(settings: Settings) -> Path:
@@ -14,6 +23,9 @@ def model_dir(settings: Settings) -> Path:
 
 
 def shard_names(settings: Settings) -> list[str]:
+    if settings.model == "small":
+        return ["qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"]
+
     return [f"Qwen4-35B-A3B-{settings.quant}-{index:05d}-of-00002.gguf" for index in (1, 2)]
 
 
@@ -23,7 +35,7 @@ def checksum(path: Path) -> str:
 
 
 def validate_manifest(settings: Settings, manifest: dict) -> None:
-    if manifest.get("repo") != REPO or manifest.get("quant") != settings.quant:
+    if manifest.get("repo") != model_repo(settings) or manifest.get("quant") != settings.quant:
         raise ValueError("Model manifest does not match configuration.")
 
     if not isinstance(manifest.get("revision"), str) or not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]):

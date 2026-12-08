@@ -1,16 +1,16 @@
 # Integrations
 
-The project exposes an OpenAI-compatible loopback endpoint. Start one managed server and reuse it across clients. The examples use the balanced profile (8192 context tokens, 2048 output tokens). Match client limits to the active server configuration; the server must fit the complete prompt and output budget.
+The project exposes an OpenAI-compatible loopback endpoint. Start one managed server and reuse it across clients. The examples use the qwen4 model and balanced profile (8192 context tokens, 2048 output tokens). For the small model, use `uv run main.py start --model small --profile eco`, model ID `qwen-coder`, context 4096 and output 1024. The small model is intended for smoke tests, not reliable autonomous agent tool calling. Match client limits to the active server configuration; the server must fit the complete prompt and output budget.
 
 ## Start and verify the server
 
 ```bash
-make start PROFILE=balanced
+uv run main.py start --model qwen4 --profile balanced
 curl --fail http://127.0.0.1:8080/health
 curl --fail http://127.0.0.1:8080/v1/models
 ```
 
-Use `make status`, `make monitor` and `make logs` in other terminals. End with `make stop`. If you change the port, update each client. This service is unauthenticated and bound to loopback; do not expose it publicly. Tool-calling reliability, edit quality and large agent prompts depend on the model, runtime and context; the integrations below are configuration examples, not certified agent tests. Disable cloud fallback and unnecessary telemetry in your client if offline operation is required. Approve commands and edits carefully.
+Use `uv run main.py status`, `uv run main.py monitor` and `uv run main.py logs` in other terminals. End with `uv run main.py stop`. If you change the port, update each client. This service is unauthenticated and bound to loopback; do not expose it publicly. Tool-calling reliability, edit quality and large agent prompts depend on the model, runtime and context; the integrations below are configuration examples, not certified agent tests. Disable cloud fallback and unnecessary telemetry in your client if offline operation is required. Approve commands and edits carefully.
 
 ## Browser and HTTP
 
@@ -27,7 +27,7 @@ curl --fail http://127.0.0.1:8080/v1/chat/completions \
 No external SDK is required for the project CLI:
 
 ```bash
-make run PROFILE=balanced PROMPT='Write a Python CSV parser.' OUTPUT=output/response.md
+uv run main.py run --model qwen4 --profile balanced --prompt "Write a Python CSV parser." --output output/response.md
 ```
 
 If building a separate application with the OpenAI SDK, install it in that application's environment and use:
@@ -86,7 +86,7 @@ Run `opencode` in your project. Older versions use a different provider schema; 
 
 ## Aider
 
-From a Git working directory with Aider installed:
+From a Git working directory with Aider installed (Bash syntax; on Windows set `$env:OPENAI_API_BASE` and `$env:OPENAI_API_KEY` in PowerShell before invoking Aider):
 
 ```bash
 OPENAI_API_BASE=http://127.0.0.1:8080/v1 OPENAI_API_KEY=local aider --model openai/qwen4 --no-auto-commits
@@ -99,11 +99,11 @@ See [OpenAI-compatible API configuration](https://aider.chat/docs/llms/openai-co
 Use the same locally downloaded model without Python orchestration. Stop the managed server before occupying the same port. Print the exact command for a profile:
 
 ```bash
-make stop
-make command PROFILE=eco
+uv run main.py stop
+uv run main.py command --model qwen4 --profile eco
 ```
 
-Copy the printed command into your terminal. For example, from the repository root with the default quantization already downloaded:
+Copy the printed command into your terminal (PowerShell on Windows, a POSIX shell on macOS/Linux). To obtain the smaller model command, download it first and use `uv run main.py command --model small --profile eco --gpu-layers 0`. For example, from the repository root with the default quantization already downloaded:
 
 ```bash
 llama-server \
@@ -120,10 +120,10 @@ The native runtime can also download independently using `llama-server -hf unslo
 
 ## Windows and Linux
 
-The Python lifecycle and memory guard are macOS-oriented. For a lower-memory Windows or Linux machine, use a native llama.cpp release or build with CPU or a compatible GPU backend, and a smaller model. For example, with a recent CPU-capable runtime on the PATH:
+The managed CLI works with a compatible llama.cpp executable on Windows and Linux. The automatic memory guard and optimization remain macOS-only. For a lower-memory machine, use `uv run main.py smoke --gpu-layers 0` first. For independent native use, choose a CPU or compatible GPU release and a smaller model. For example, with a recent CPU-capable runtime on the PATH:
 
 ```powershell
 llama-server.exe -hf Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M --alias qwen-coder --host 127.0.0.1 --port 8080 -ngl 0 -c 4096 -np 1 -t 4
 ```
 
-On Linux use `llama-server` instead of `llama-server.exe`. The example is a starting point, not a benchmark or managed-project feature. Set client model ID to `qwen-coder`. Do not force GPU offload on older GPUs without testing compatibility and available VRAM. Hosted CI uses small offline tests, not production model inference.
+On Linux use `llama-server` instead of `llama-server.exe`. This independent 7B example is a starting point, not a benchmark or managed model catalogue entry. Set client model ID to `qwen-coder`. Do not force GPU offload on older GPUs without testing compatibility and available VRAM. Hosted CI uses small offline tests, not production model inference.

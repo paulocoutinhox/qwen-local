@@ -3,10 +3,10 @@
 ## Local checks
 
 ```bash
-make deps
-make test
-make format
-make check
+uv sync --locked
+uv run main.py test
+uv run main.py format
+uv run main.py check
 ```
 
 The offline tests cover existing model, lifecycle and inference paths plus profile resolution, native arguments, stale auto reports, native streaming benchmark metrics, sample eligibility, tie-breaking, cleanup after benchmark failure, pressure mapping, swap parsing and guard process identity checks. Tests use synthetic weights and HTTP responses; they do not prove model accuracy or native speed.
@@ -14,15 +14,13 @@ The offline tests cover existing model, lifecycle and inference paths plus profi
 ## Native acceptance
 
 ```bash
-make doctor
-make download
-make demo PROFILE=eco PROMPT='Write a small C function that adds two integers.'
-make benchmark PROFILE=balanced
-make optimize
-make demo PROFILE=auto PROMPT='Write a C++ thread pool.'
+uv run main.py doctor --model small
+uv run main.py smoke --gpu-layers 0
+uv run main.py download --model qwen4
+uv run main.py demo --model qwen4 --profile eco
 ```
 
-Confirm the native logs show Metal and the intended context, KV cache and MTP behavior. Confirm pressure telemetry, swap readings and guard logs on the target Mac. Test Cline independently. Do not intentionally induce critical pressure on a working machine. The guard's signal behavior is tested using mocks.
+Confirm the native logs show the selected backend and intended context. On macOS, run `uv run main.py benchmark --model qwen4` and `uv run main.py optimize --model qwen4` when sufficient memory is available; confirm KV cache and MTP behavior. Confirm pressure telemetry, swap readings and guard logs on the target Mac. Test Cline independently. Do not intentionally induce critical pressure on a working machine. The guard's signal behavior is tested using mocks.
 
 ## Security and limits
 
@@ -30,7 +28,7 @@ The server is loopback-only and unauthenticated; other local processes can conne
 
 ## Delivery scope
 
-The source repository contains no model weights, environment, benchmark report, cache or log. The CI workflow runs lint and offline tests using Python 3.15 only, with one job per OS (macOS and Ubuntu). A push to `main` starts one workflow run; newer runs cancel obsolete runs in the same concurrency group. The previous Python versions are not part of the matrix. See the Actions tab for the status of the actual commit. Real model downloads, Metal inference, memory telemetry, coding-agent compatibility and benchmark results require validation on target hardware. Hosted runner checks do not establish native inference performance.
+The source repository contains no model weights, environment, benchmark report, cache or log. The CI workflow runs lint and offline tests using Python 3.15 only, with one job per OS (macOS, Windows and Ubuntu). A push to `main` starts one workflow run; newer runs cancel obsolete runs in the same concurrency group. The previous Python versions are not part of the matrix. See the Actions tab for the status of the actual commit. Real model downloads, Metal inference, memory telemetry, coding-agent compatibility and benchmark results require validation on target hardware. Hosted runner checks do not establish native inference performance.
 
 ## References
 

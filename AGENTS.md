@@ -1,21 +1,17 @@
 # Qwen Local
 
-## Purpose and capabilities
+## Purpose
 
-Qwen Local downloads and runs quantized Qwen GGUF weights for local code generation on Apple Silicon. It offers Make tasks, a Python CLI, a persistent local server and a one-shot demo that releases its owned server. It does not implement an autonomous coding agent or execute generated code.
+Manage local GGUF downloads, native llama.cpp lifecycle and streaming chat. Python 3.15 and uv provide a shell-independent CLI on macOS, Windows and Linux. Native inference belongs to llama.cpp. The small model is the first smoke-test target; preserve the existing qwen4 storage layout.
 
-## Architecture and repository map
+## Architecture
 
-`main.py` forwards to `qwen_local/cli.py`. The package separates settings, model storage, downloads, server lifecycle, process identity, runtime flags, local HTTP, streaming inference and diagnostics. Named execution profiles live in `config/profiles.toml`; never duplicate their settings in Make. The optimizer saves only measured, eligible results and the macOS guard watches only the owned native process. See [architecture](docs/architecture.md) for the exact module map. The CLI owns the nonblocking server operation lock. Downloads and verification share a separate nonblocking model lock. A demo stops only its own server. The download manifest and shard files live in `models/`. Local runtime state and logs live in `.runtime/`. Tests live in `tests/`.
+Keep the entrypoint minimal. Separate model manifests, downloads, settings, process ownership, runtime flags, HTTP and benchmarks. See [architecture](docs/architecture.md). Profiles live in `config/profiles.toml`. The Mac memory guard and automatic selection require native macOS telemetry. Windows process inspection and shutdown use PowerShell. Never signal a PID without checking ownership. Keep the unauthenticated endpoint on loopback.
 
-## Development commands
+## Development
 
-Use `make setup` for the native tools and locked Python environment. Use `make download`, `make verify`, `make start`, `make run`, `make stop` and `make demo` for the workflow. Use `make format`, `make lint`, `make test` and `make check` for validation. `make doctor` inspects the local native runtime. Use `make command` to print native arguments without launching a server. Use `make profiles`, `make benchmark`, `make optimize`, `make performance` and `make monitor` for performance work; benchmark results must never be fabricated. All commands are described in [commands](docs/commands.md).
+Use `uv sync --locked`, `uv run main.py format`, `uv run main.py check`, and `uv run main.py smoke --gpu-layers 0`. Do not require GNU Make on Windows. Keep all source, comments and documentation in English. Use one class per named file, empty `__init__.py`, explicit imports, no `TYPE_CHECKING`, one-line calls and Ruff width 320. Follow the owner's [skills](https://github.com/paulocoutinhox/skills).
 
-## Code standards
+## Delivery
 
-Use Python 3.15 and uv. Keep source code and comments in English. Use one class per named module, completely empty `__init__.py` files, explicit imports and meaningful names. Do not use `TYPE_CHECKING`. Separate validation, calculations and I/O with blank lines. Keep calls, signatures and string literals on one line. Ruff configuration in `pyproject.toml` uses line width 320, no magic trailing comma and no isort trailing-comma split. Keep native processing in llama.cpp and avoid adding unused abstractions. See the owner's [skills](https://github.com/paulocoutinhox/skills).
-
-## Validation and delivery
-
-Run `make check` where Ruff can be installed. Test affected lifecycle paths and check the real native runtime on Apple Silicon. Keep generated weights, state, outputs and caches out of version control. `KANBAN.md` is versioned at the owner's request. Keep it current with evidence-based card transitions. Deliver each task with one reviewed commit and one non-forced push to `main`. The Validate workflow runs once per push to `main`, uses only Python 3.15 and cancels obsolete runs in its concurrency group. Do not create intermediate commits or reruns as a substitute for local verification. Never publish a release, create a remote or commit on behalf of the owner without authorization. Do not claim hardware validation from offline mocks.
+Version `KANBAN.md` at the owner's request. Update cards with actual evidence. Use one reviewed commit and one non-forced push to main per delivery. Validate once per push using only Python 3.15 on macOS, Windows and Linux. Cancel obsolete runs within the concurrency group. Never push intermediate experiments. Do not claim native hardware verification from mocks or offline CI. Keep weights, logs, environments, outputs and caches out of Git. Do not publish releases or rewrite history without explicit authorization.

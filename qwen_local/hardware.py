@@ -25,7 +25,7 @@ def memory_pressure() -> str:
 
     try:
         return PRESSURE_NAMES.get(int(sysctl("kern.memorystatus_vm_pressure_level")), "unknown")
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except OSError, ValueError, subprocess.SubprocessError:
         return "unknown"
 
 
@@ -38,7 +38,7 @@ def swap_used_mib() -> float | None:
         match = re.search(r"used\s*=\s*([\d.]+)\s*([KMGTP])", value)
         if match:
             return float(match[1]) * 1024 ** ("KMGTP".index(match[2]) - 1)
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except OSError, ValueError, subprocess.SubprocessError:
         pass
 
     return None

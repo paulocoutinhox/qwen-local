@@ -1,48 +1,37 @@
 # Commands
 
-Run Make from the project root. Use `make setup` before other tasks, except `help` and `clean`.
+Run from the repository root after installing uv and llama.cpp as described in the [README](../README.md). Synchronize with `uv sync --locked`. No Make or Bash installation is required on Windows.
 
-| Task | Behavior |
+| Task (after uv run main.py) | Behavior |
 | --- | --- |
-| `make help` | List tasks. |
-| `make install` | Install missing uv and llama.cpp via Homebrew. |
-| `make deps` | Synchronize the locked Python environment. |
-| `make setup` | Install tools and sync dependencies. |
-| `make download` | Download or resume the selected quantization. |
-| `make verify` | Recalculate model SHA-256 checksums. |
-| `make start` | Start the selected server and wait for readiness. |
-| `make stop` | Stop the owned server. |
-| `make restart` | Stop and start with the selected settings. |
-| `make status` | Inspect owned server configuration and health. |
-| `make logs` | Follow server and memory guard logs. |
-| `make run` | Stream chat using matching server settings. |
-| `make demo` | Start, stream, and stop if the demo started the server. |
-| `make all` | Setup, doctor, download and demo. |
-| `make command` | Print the exact native server command; does not start it. |
-| `make doctor` | Native runtime and OS checks. |
-| `make profiles` | List the named profile settings. |
-| `make hardware` | Print hardware and OS information. |
-| `make monitor` | Show memory pressure, system swap and server RSS every three seconds. |
-| `make benchmark` | Run two controlled samples with the selected profile. |
-| `make benchmark-all` | Compare the four standard profiles. |
-| `make optimize` | Benchmark all profiles and persist the selected eligible one. |
-| `make performance` | Print the saved optimization report (historical data). |
-| `make format` | Sort imports and format with Ruff. |
-| `make lint` | Check lint and formatting. |
-| `make test` | Run offline tests. |
-| `make check` | Run lint and tests. |
-| `make clean` | Remove virtual environment and Python/Ruff caches, keeping weights and runtime state. |
+| No task or `--help` | Show CLI help. |
+| `smoke` | Download the small model, generate a sample and stop an owned server. |
+| `download` | Download/resume selected model and verify new files. |
+| `verify` | Recalculate SHA-256 checksums. |
+| `start` / `stop` / `restart` | Manage owned server. |
+| `status` / `logs` | Inspect health, configuration and log. |
+| `run` | Stream chat with matching active settings. |
+| `demo` | Start, stream and stop if started by demo. |
+| `command` | Print native server command without launching it. |
+| `doctor` / `hardware` | Diagnose runtime and hardware. |
+| `profiles` / `monitor` | Print profiles or monitor resources. |
+| `benchmark` / `benchmark-all` | Measure one or all profiles. |
+| `optimize` | Persist measured selection (macOS). |
+| `performance` | Print historical optimization report. |
+| `format` / `lint` / `test` / `check` | Development checks. |
+| `clean` | Remove local Python and Ruff caches; preserve weights, logs, outputs and environment. |
 
-## Examples
+## Options
+
+`--model small|qwen4`, `--profile eco|balanced|performance|maximum|auto`, `--gpu-layers N`, `--quant NAME`, `--port N`, `--prompt TEXT`, `--output PATH`. Explicit options override corresponding environment variables. See [configuration](configuration.md).
 
 ```bash
-make start PROFILE=performance
-make run PROFILE=performance PROMPT='Implement a C++ thread pool.' OUTPUT=output/thread-pool.md
-make restart PROFILE=eco
-make stop
-make benchmark-all
-make optimize
-make start PROFILE=auto
+uv run main.py smoke --gpu-layers 0
+uv run main.py start --model small --profile eco
+uv run main.py run --model small --profile eco --prompt "Implement a C++ queue." --output output/queue.md
+uv run main.py stop
 ```
 
-Stop the server before running benchmarks, cleaning the environment or replacing the project. Do not send Cline requests during a benchmark. `make stop` does not need the active profile. `make run` must use matching server parameters, or explicitly restart the server. `PROMPT` and `OUTPUT` are optional; existing output files are never overwritten.
+Existing outputs are never overwritten. Stop the server before benchmarking or updating. Do not send other client requests during benchmarks. `run` requires matching settings. `smoke` selects the small model and eco unless a different profile is explicitly supplied.
+
+`make all` synchronizes dependencies and runs the small smoke test. `make install`, `make setup` and `make deps` synchronize uv; native installation is platform-specific. Other Make targets wrap the CLI.

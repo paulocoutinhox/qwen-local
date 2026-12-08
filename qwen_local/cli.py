@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -15,10 +16,11 @@ from qwen_local.downloader import download
 from qwen_local.hardware import hardware_info, memory_pressure, swap_used_mib
 from qwen_local.inference import generate, validate_request
 from qwen_local.model_store import model_files
+from qwen_local.paths import LOG, ROOT
 from qwen_local.process_state import server_rss_mib
 from qwen_local.profiles import OPTIMIZATION_FILE, PROFILE_NAMES
 from qwen_local.project_lock import project_lock
-from qwen_local.runtime import doctor, server_command
+from qwen_local.runtime import doctor, runtime_check, server_command
 from qwen_local.settings import PERFORMANCE_OVERRIDES, Settings
 
 
@@ -39,13 +41,74 @@ def demo(settings: Settings, prompt: str | None, output: str | None) -> None:
             server.stop(started)
 
 
+def development_task(task: str) -> int:
+    ruff = ["uvx", "ruff@0.17.0"]
+    if task == "format":
+        subprocess.run([*ruff, "check", "--select", "I", "--fix", "."], check=True)
+        subprocess.run([*ruff, "format", "."], check=True)
+    if task in ("lint", "check"):
+        subprocess.run([*ruff, "check", "."], check=True)
+        subprocess.run([*ruff, "format", "--check", "--diff", "."], check=True)
+    if task in ("test", "check"):
+        subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], check=True)
+
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Download, serve and test Qwen locally.")
-    parser.add_argument("task", choices=("download", "verify", "start", "stop", "restart", "status", "run", "demo", "doctor", "profiles", "hardware", "monitor", "benchmark", "benchmark-all", "optimize", "performance", "command"))
+    parser.add_argument("task", nargs="?", choices=("download", "verify", "start", "stop", "restart", "status", "run", "demo", "doctor", "profiles", "hardware", "monitor", "benchmark", "benchmark-all", "optimize", "performance", "command", "smoke", "test", "lint", "format", "check", "logs", "clean"))
+    parser.add_argument("--model", choices=("qwen4", "small"))
+    parser.add_argument("--profile", choices=(*PROFILE_NAMES, "auto"))
+    parser.add_argument("--gpu-layers", type=int)
+    parser.add_argument("--quant")
+    parser.add_argument("--port", type=int)
     parser.add_argument("--prompt", default=os.getenv("PROMPT") or None)
     parser.add_argument("--output", default=os.getenv("OUTPUT") or None)
     args = parser.parse_args(argv)
+    if args.task is None:
+        parser.print_help()
+        return 0
+
+    options = {"MODEL": args.model, "PROFILE": args.profile, "GPU_LAYERS": args.gpu_layers, "QUANT": args.quant, "PORT": args.port}
+    previous = {key: os.environ.get(key) for key in options}
     try:
+        for key, value in options.items():
+            if value is not None:
+                os.environ[key] = str(value)
+
+        if args.task in ("test", "lint", "format", "check"):
+            return development_task(args.task)
+
+        if args.task == "clean":
+            directories = [ROOT / ".ruff_cache", ROOT / "__pycache__"]
+            for directory in (ROOT / "qwen_local", ROOT / "tests"):
+                directories.extend(directory.rglob("__pycache__"))
+
+            for directory in directories:
+                if directory.is_dir() and not directory.is_symlink():
+                    shutil.rmtree(directory)
+
+            print("Project caches removed. Models, runtime state and outputs preserved.")
+            return 0
+
+        if args.task == "logs":
+            print(LOG.read_text(encoding="utf-8", errors="replace"), end="")
+            return 0
+
+        if args.task == "smoke":
+            if args.model == "qwen4" or args.quant not in (None, "Q4_K_M"):
+                raise ValueError("Smoke requires the small model with Q4_K_M.")
+
+            os.environ.update(MODEL="small", QUANT="Q4_K_M", PROFILE=args.profile or "eco")
+            settings = Settings.from_environment()
+            runtime_check(settings)
+            download(settings)
+            with project_lock("server"):
+                demo(settings, args.prompt or "Write a C function that adds two integers.", args.output)
+
+            return 0
+
         if args.task == "profiles":
             for name in PROFILE_NAMES:
                 print(json.dumps(asdict(Settings.from_environment(name, overrides=False))))
@@ -70,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.task == "doctor":
-            doctor()
+            doctor(Settings.from_environment())
             return 0
 
         if args.task in ("download", "verify"):
@@ -87,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.task == "command":
             settings = Settings.from_environment()
             with project_lock("download"):
-                print(shlex.join(server_command(settings, model_files(settings)[0])))
+                command = server_command(settings, model_files(settings)[0])
+                print("& " + " ".join("'" + arg.replace("'", "''") + "'" for arg in command) if sys.platform == "win32" else shlex.join(command))
 
             return 0
 
@@ -120,12 +184,18 @@ def main(argv: list[str] | None = None) -> int:
                 elif args.task == "demo":
                     demo(settings, args.prompt, args.output)
 
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt, EOFError:
         print("\nInterrupted.", file=sys.stderr)
         return 130
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
     return 0
 

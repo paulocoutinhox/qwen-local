@@ -4,7 +4,7 @@
 
 | TODO (0 tasks) | DOING (0 tasks) | BLOCKED (1 task) | REVIEW (0 tasks) | TESTING (1 task) | DONE (4 tasks, 30 days) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| — | — | **[KB-003 · Validate native runtime](#kb-003)**<br>🟠 high · `task` · 5/10 | — | **[KB-006 · Fix process identity and simplify CI](#kb-006)**<br>🟠 high · `fix` · 5/10 | **[KB-005 · Implement performance profiles and tuning](#kb-005)**<br>🟠 high · `feature` · 7/10 |
+| — | — | **[KB-003 · Validate native runtime](#kb-003)**<br>🟠 high · `task` · 5/10 | — | **[KB-006 · Fix CI and deliver portable CLI](#kb-006)**<br>🟠 high · `fix` · 7/10 | **[KB-005 · Implement performance profiles and tuning](#kb-005)**<br>🟠 high · `feature` · 7/10 |
 | — | — | — | — | — | **[KB-004 · Simplify and review the project](#kb-004)**<br>🟠 high · `refactor` · 5/10 |
 | — | — | — | — | — | **[KB-002 · Document and test the project](#kb-002)**<br>🟠 high · `task` · 5/10 |
 | — | — | — | — | — | **[KB-001 · Refactor project architecture](#kb-001)**<br>🟠 high · `refactor` · 6/10 |
@@ -145,15 +145,15 @@ Define execution profiles in TOML, pass validated native flags, benchmark each p
 
 ### KB-006
 
-- **Title:** Fix process identity and simplify CI
+- **Title:** Fix CI and deliver portable CLI
 - **Status:** testing
 - **Type:** fix
 - **Priority:** high
-- **Complexity:** 5
+- **Complexity:** 7
 
 #### Description
 
-The macOS CI job failed because a running child was no longer recognized as the owned server. Use stable process start time rather than mutable command text, preserve state on inspection errors, and keep the guard safe during transient failures. Standardize on Python 3.15 and one workflow run per push to main. Version this board at the owner's request.
+The macOS CI job failed because a running child was no longer recognized as the owned server. Use stable process start time rather than mutable command text, preserve state on inspection errors, and keep the guard safe during transient failures. Standardize on Python 3.15 and one workflow run per push to main. Version this board at the owner's request. The subsequent CI failed on Ruff formatting. Add a portable CLI, Windows locks and process handling, a small model smoke test, and the owner's FastKit README identity.
 
 #### Acceptance criteria
 
@@ -161,7 +161,11 @@ The macOS CI job failed because a running child was no longer recognized as the 
 - [x] Keep process state on failed inspection and retry guard inspection safely.
 - [x] Use only Python 3.15 in project metadata, development tools and CI.
 - [x] Version the board and document one-commit, one-push delivery.
-- [ ] Verify Ruff and the complete offline suite on Python 3.15 on both supported CI operating systems.
+- [x] Apply the known Ruff formatting corrections from the last CI logs.
+- [x] Implement small-model downloads and portable command, process and lock handling.
+- [x] Add original logo, MIT license, Ko-fi funding and author credit.
+- [ ] Verify Ruff and the complete offline suite on Python 3.15 on all three CI operating systems.
+- [ ] Verify actual small-model inference on Windows and Linux; macOS native validation remains in KB-003.
 
 #### Attachments
 

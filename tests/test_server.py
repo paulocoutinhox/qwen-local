@@ -26,7 +26,7 @@ class ServerTests(unittest.TestCase):
             stop.assert_not_called()
 
     def test_reject_unowned_server(self):
-        with patch.object(server, "owned_state", return_value=None), patch.object(server, "healthy", return_value=True):
+        with patch.object(server, "owned_state", return_value=None), patch.object(server, "healthy", return_value=True), patch.object(server, "require_normal_pressure"):
             with self.assertRaisesRegex(RuntimeError, "Matching project server"):
                 server.require_ready(Settings())
 

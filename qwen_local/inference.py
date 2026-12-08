@@ -10,7 +10,6 @@ from pathlib import Path
 from qwen_local.local_http import ALIAS, connection
 from qwen_local.settings import Settings
 
-
 SYSTEM_PROMPT = "You are an expert software engineer. Write correct, maintainable code. Answer in the user's language. Source code and comments must be in English."
 
 

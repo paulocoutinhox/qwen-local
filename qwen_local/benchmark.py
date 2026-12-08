@@ -17,7 +17,6 @@ from qwen_local.process_state import owned_state
 from qwen_local.profiles import OPTIMIZATION_FILE, PROFILE_NAMES, fingerprint
 from qwen_local.settings import PERFORMANCE_OVERRIDES, Settings
 
-
 LONG_CONTEXT = "\n".join(f"def transform_{index}(value: int) -> int: return value + {index}" for index in range(90))
 PROMPTS = ("// C++23: implement a bounded thread-safe queue with condition variables.\n#include <mutex>\n", LONG_CONTEXT + "\n# Implement a registry of these transforms with validation and type hints.\n")
 TOKEN_COUNT = 128

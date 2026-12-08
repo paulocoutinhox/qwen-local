@@ -6,7 +6,6 @@ from qwen_local.json_store import read_json
 from qwen_local.paths import ROOT
 from qwen_local.settings import Settings
 
-
 REPO = "unsloth/Qwen4-35B-A3B-GGUF"
 
 

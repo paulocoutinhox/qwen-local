@@ -2,7 +2,6 @@ import http.client
 import json
 import socket
 
-
 HOST = "127.0.0.1"
 ALIAS = "qwen4"
 

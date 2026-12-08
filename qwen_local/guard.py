@@ -6,7 +6,6 @@ import time
 from qwen_local.hardware import memory_pressure
 from qwen_local.process_state import process_identity
 
-
 SAMPLE_SECONDS = 3
 CRITICAL_SAMPLES = 3
 

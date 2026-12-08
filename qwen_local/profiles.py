@@ -7,7 +7,6 @@ from qwen_local.hardware import hardware_info
 from qwen_local.json_store import read_json
 from qwen_local.paths import ROOT, RUNTIME
 
-
 PROFILE_FILE = ROOT / "config" / "profiles.toml"
 OPTIMIZATION_FILE = RUNTIME / "optimization.json"
 PROFILE_NAMES = ("eco", "balanced", "performance", "maximum")

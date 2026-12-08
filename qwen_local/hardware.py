@@ -4,7 +4,6 @@ import re
 import subprocess
 import sys
 
-
 PRESSURE_NAMES = {1: "normal", 2: "warning", 4: "critical"}
 
 

@@ -3,7 +3,6 @@ from dataclasses import asdict, dataclass
 
 from qwen_local.profiles import PROFILE_NAMES, optimized_profile, read_profiles
 
-
 CONFIG = read_profiles()
 DEFAULTS = CONFIG["defaults"]
 DEFAULT_PROFILE = CONFIG[DEFAULTS["profile"]]

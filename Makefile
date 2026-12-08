@@ -97,7 +97,7 @@ format:
 
 lint:
 	$(RUFF) check .
-	$(RUFF) format --check .
+	$(RUFF) format --check --diff .
 
 check: lint test
 

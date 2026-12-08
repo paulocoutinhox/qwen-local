@@ -164,7 +164,10 @@ The macOS CI job failed because a running child was no longer recognized as the 
 - [x] Apply the known Ruff formatting corrections from the last CI logs.
 - [x] Implement small-model downloads and portable command, process and lock handling.
 - [x] Add original logo, MIT license, Ko-fi funding and author credit.
-- [ ] Verify Ruff and the complete offline suite on Python 3.15 on all three CI operating systems.
+- [x] Verify Ruff and the complete offline suite on Python 3.15 on all three CI operating systems (commit 640ccc8, workflow 48081096371).
+- [x] Rename the application package to `app` and update imports, tests, subprocess commands, cleanup and documentation.
+- [x] Exclude `extras/` from workflow triggers for asset-only pushes and from Ruff discovery.
+- [ ] Verify the updated package and workflow on all three CI operating systems.
 - [ ] Verify actual small-model inference on Windows and Linux; macOS native validation remains in KB-003.
 
 #### Attachments
@@ -185,7 +188,7 @@ The macOS CI job failed because a running child was no longer recognized as the 
 - **WIP membership:** Started unfinished cards in doing, review and testing, plus started blocked cards. Archived cards never count.
 - **Service expectation:** Not established. No measured forecast is available.
 - **Time convention:** UTC.
-- **Version control:** Versioned at the owner's request. Deliver each task in one commit and one push to main; run Validate once for that push.
+- **Version control:** Versioned at the owner's request. Deliver each task in one commit and one push to main; run Validate once for that push unless all changes are under `extras/`.
 - **Updates:** Edit the board and card records together immediately after a change in work.
 - **Sensitive data:** None. Do not store secrets, private endpoints, account data or personal details.
 

@@ -6,9 +6,9 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from qwen_local import cli
-from qwen_local.runtime import runtime_environment, server_command
-from qwen_local.settings import Settings
+from app import cli
+from app.runtime import runtime_environment, server_command
+from app.settings import Settings
 
 
 class SettingsTests(unittest.TestCase):

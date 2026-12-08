@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from qwen_local import profiles
-from qwen_local.json_store import write_json
-from qwen_local.runtime import server_command
-from qwen_local.settings import Settings
+from app import profiles
+from app.json_store import write_json
+from app.runtime import server_command
+from app.settings import Settings
 
 
 class ProfileTests(unittest.TestCase):

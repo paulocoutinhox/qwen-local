@@ -5,9 +5,9 @@ import unittest
 from http.server import HTTPServer
 from pathlib import Path
 
+from app.inference import generate, save_response, stream_events
+from app.settings import Settings
 from fake_inference_handler import FakeInferenceHandler
-from qwen_local.inference import generate, save_response, stream_events
-from qwen_local.settings import Settings
 
 
 class InferenceTests(unittest.TestCase):

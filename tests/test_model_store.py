@@ -4,9 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from qwen_local import downloader, model_store
-from qwen_local.json_store import write_json
-from qwen_local.settings import Settings
+from app import downloader, model_store
+from app.json_store import write_json
+from app.settings import Settings
 
 
 class ModelStoreTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class ModelStoreTests(unittest.TestCase):
         root_patch = patch.object(model_store, "ROOT", root)
         root_patch.start()
         self.addCleanup(root_patch.stop)
-        runtime_patch = patch("qwen_local.project_lock.RUNTIME", root / ".runtime")
+        runtime_patch = patch("app.project_lock.RUNTIME", root / ".runtime")
         runtime_patch.start()
         self.addCleanup(runtime_patch.stop)
         self.settings = Settings()

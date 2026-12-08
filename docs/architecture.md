@@ -7,23 +7,23 @@ The native runtime owns inference and device acceleration. Python owns configura
 | File | Responsibility |
 | --- | --- |
 | `main.py` | Minimal entrypoint. |
-| `qwen_local/cli.py` | Parse tasks and own operation locks. |
+| `app/cli.py` | Parse tasks and own operation locks. |
 | `config/profiles.toml` | Named profile values and shared defaults. |
-| `qwen_local/settings.py` | Merge and validate configuration. |
-| `qwen_local/profiles.py` | Load profiles and validate persisted auto selection. |
-| `qwen_local/hardware.py` | Read hardware, pressure and swap telemetry. |
-| `qwen_local/guard.py` | Watch one owned native server and request termination on critical pressure. |
-| `qwen_local/benchmark.py` | Native completion measurements, comparison and persisted selection. |
-| `qwen_local/downloader.py` | Download/resume model shards and publish verified files. |
-| `qwen_local/model_store.py` | Model repository, shard layout and manifest validation. |
-| `qwen_local/runtime.py` | Native command arguments and runtime capability checks. |
-| `qwen_local/server.py` | Start, readiness, status and stop. |
-| `qwen_local/process_state.py` | Process identity and owned shutdown. |
-| `qwen_local/local_http.py` | Direct loopback connections and health checks. |
-| `qwen_local/inference.py` | Streaming chat, validation and output persistence. |
-| `qwen_local/json_store.py` | Atomic JSON persistence. |
-| `qwen_local/project_lock.py` | Nonblocking process locks. |
-| `qwen_local/paths.py` | Project-local paths. |
+| `app/settings.py` | Merge and validate configuration. |
+| `app/profiles.py` | Load profiles and validate persisted auto selection. |
+| `app/hardware.py` | Read hardware, pressure and swap telemetry. |
+| `app/guard.py` | Watch one owned native server and request termination on critical pressure. |
+| `app/benchmark.py` | Native completion measurements, comparison and persisted selection. |
+| `app/downloader.py` | Download/resume model shards and publish verified files. |
+| `app/model_store.py` | Model repository, shard layout and manifest validation. |
+| `app/runtime.py` | Native command arguments and runtime capability checks. |
+| `app/server.py` | Start, readiness, status and stop. |
+| `app/process_state.py` | Process identity and owned shutdown. |
+| `app/local_http.py` | Direct loopback connections and health checks. |
+| `app/inference.py` | Streaming chat, validation and output persistence. |
+| `app/json_store.py` | Atomic JSON persistence. |
+| `app/project_lock.py` | Nonblocking process locks. |
+| `app/paths.py` | Project-local paths. |
 
 ## Ownership and flow
 

@@ -11,17 +11,17 @@ from dataclasses import asdict
 from pathlib import Path
 from types import FrameType
 
-from qwen_local import benchmark, server
-from qwen_local.downloader import download
-from qwen_local.hardware import hardware_info, memory_pressure, swap_used_mib
-from qwen_local.inference import generate, validate_request
-from qwen_local.model_store import model_files
-from qwen_local.paths import LOG, ROOT
-from qwen_local.process_state import server_rss_mib
-from qwen_local.profiles import OPTIMIZATION_FILE, PROFILE_NAMES
-from qwen_local.project_lock import project_lock
-from qwen_local.runtime import doctor, runtime_check, server_command
-from qwen_local.settings import PERFORMANCE_OVERRIDES, Settings
+from app import benchmark, server
+from app.downloader import download
+from app.hardware import hardware_info, memory_pressure, swap_used_mib
+from app.inference import generate, validate_request
+from app.model_store import model_files
+from app.paths import LOG, ROOT
+from app.process_state import server_rss_mib
+from app.profiles import OPTIMIZATION_FILE, PROFILE_NAMES
+from app.project_lock import project_lock
+from app.runtime import doctor, runtime_check, server_command
+from app.settings import PERFORMANCE_OVERRIDES, Settings
 
 
 def run_client(settings: Settings, prompt: str | None, output: str | None) -> None:
@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.task == "clean":
             directories = [ROOT / ".ruff_cache", ROOT / "__pycache__"]
-            for directory in (ROOT / "qwen_local", ROOT / "tests"):
+            for directory in (ROOT / "app", ROOT / "tests"):
                 directories.extend(directory.rglob("__pycache__"))
 
             for directory in directories:

@@ -7,8 +7,8 @@ import time
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-from qwen_local.local_http import connection
-from qwen_local.settings import Settings
+from app.local_http import connection
+from app.settings import Settings
 
 SYSTEM_PROMPT = "You are an expert software engineer. Write correct, maintainable code. Answer in the user's language. Source code and comments must be in English."
 

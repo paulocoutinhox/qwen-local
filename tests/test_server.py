@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from qwen_local import cli, process_state, server
-from qwen_local.json_store import write_json
-from qwen_local.project_lock import project_lock
-from qwen_local.settings import Settings
+from app import cli, process_state, server
+from app.json_store import write_json
+from app.project_lock import project_lock
+from app.settings import Settings
 
 
 class ServerTests(unittest.TestCase):
@@ -108,7 +108,7 @@ class ServerTests(unittest.TestCase):
         start.assert_not_called()
 
     def test_lock_reports_contention_and_releases(self):
-        with tempfile.TemporaryDirectory() as temporary, patch("qwen_local.project_lock.RUNTIME", Path(temporary)):
+        with tempfile.TemporaryDirectory() as temporary, patch("app.project_lock.RUNTIME", Path(temporary)):
             with project_lock("server"):
                 with self.assertRaisesRegex(RuntimeError, "Another server operation"):
                     with project_lock("server"):

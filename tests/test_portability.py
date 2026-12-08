@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from qwen_local import cli, downloader, model_store, process_state
-from qwen_local.runtime import server_command
-from qwen_local.settings import Settings
+from app import cli, downloader, model_store, process_state
+from app.runtime import server_command
+from app.settings import Settings
 
 
 class PortabilityTests(unittest.TestCase):

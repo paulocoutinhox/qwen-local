@@ -3,11 +3,11 @@ import shutil
 import subprocess
 import urllib.request
 
-from qwen_local.json_store import write_json
-from qwen_local.model_store import checksum, load_manifest, model_dir, model_files, model_repo, remote_name, shard_names, validate_manifest
-from qwen_local.paths import GIB
-from qwen_local.project_lock import project_lock
-from qwen_local.settings import Settings
+from app.json_store import write_json
+from app.model_store import checksum, load_manifest, model_dir, model_files, model_repo, remote_name, shard_names, validate_manifest
+from app.paths import GIB
+from app.project_lock import project_lock
+from app.settings import Settings
 
 
 def fetch_manifest(settings: Settings) -> dict:

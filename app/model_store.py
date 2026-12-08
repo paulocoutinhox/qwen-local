@@ -2,9 +2,9 @@ import hashlib
 import re
 from pathlib import Path
 
-from qwen_local.json_store import read_json
-from qwen_local.paths import ROOT
-from qwen_local.settings import Settings
+from app.json_store import read_json
+from app.paths import ROOT
+from app.settings import Settings
 
 REPO = "unsloth/Qwen4-35B-A3B-GGUF"
 SMALL_REPO = "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF"

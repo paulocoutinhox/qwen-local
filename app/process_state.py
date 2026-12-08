@@ -5,8 +5,8 @@ import subprocess
 import sys
 import time
 
-from qwen_local.json_store import read_json
-from qwen_local.paths import STATE
+from app.json_store import read_json
+from app.paths import STATE
 
 
 def windows_process(pid: int, identity: str | None = None) -> str:

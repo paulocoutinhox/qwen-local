@@ -6,7 +6,7 @@ Manage local GGUF downloads, native llama.cpp lifecycle and streaming chat. Pyth
 
 ## Architecture
 
-Keep the entrypoint minimal. Separate model manifests, downloads, settings, process ownership, runtime flags, HTTP and benchmarks. See [architecture](docs/architecture.md). Profiles live in `config/profiles.toml`. The Mac memory guard and automatic selection require native macOS telemetry. Windows process inspection and shutdown use PowerShell. Never signal a PID without checking ownership. Keep the unauthenticated endpoint on loopback.
+Keep the entrypoint minimal and put the application package in `app/`. Separate model manifests, downloads, settings, process ownership, runtime flags, HTTP and benchmarks. See [architecture](docs/architecture.md). Profiles live in `config/profiles.toml`. The Mac memory guard and automatic selection require native macOS telemetry. Windows process inspection and shutdown use PowerShell. Never signal a PID without checking ownership. Keep the unauthenticated endpoint on loopback.
 
 ## Development
 
@@ -14,4 +14,4 @@ Use `uv sync --locked`, `uv run main.py format`, `uv run main.py check`, and `uv
 
 ## Delivery
 
-Version `KANBAN.md` at the owner's request. Update cards with actual evidence. Use one reviewed commit and one non-forced push to main per delivery. Validate once per push using only Python 3.15 on macOS, Windows and Linux. Cancel obsolete runs within the concurrency group. Never push intermediate experiments. Do not claim native hardware verification from mocks or offline CI. Keep weights, logs, environments, outputs and caches out of Git. Do not publish releases or rewrite history without explicit authorization.
+Version `KANBAN.md` at the owner's request. Update cards with actual evidence. Use one reviewed commit and one non-forced push to main per delivery. Validate once per push using only Python 3.15 on macOS, Windows and Linux. Changes limited to `extras/` must not trigger the workflow; mixed changes still trigger it. Keep `extras/` out of application lint and formatting. Cancel obsolete runs within the concurrency group. Never push intermediate experiments. Do not claim native hardware verification from mocks or offline CI. Keep weights, logs, environments, outputs and caches out of Git. Do not publish releases or rewrite history without explicit authorization.

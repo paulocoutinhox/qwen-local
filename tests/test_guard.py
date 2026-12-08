@@ -2,7 +2,7 @@ import signal
 import unittest
 from unittest.mock import patch
 
-from qwen_local import guard, hardware
+from app import guard, hardware
 
 
 class GuardTests(unittest.TestCase):

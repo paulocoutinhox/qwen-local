@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from qwen_local import process_state
-from qwen_local.json_store import write_json
+from app import process_state
+from app.json_store import write_json
 
 
 class ProcessStateTests(unittest.TestCase):

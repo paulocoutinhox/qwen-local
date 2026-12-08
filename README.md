@@ -140,7 +140,7 @@ On macOS, `uv run main.py optimize --model qwen4` compares profiles and saves an
 | Windows | CPU, CUDA or Vulkan | Compatible runtime required; start with CPU |
 | Linux | CPU, CUDA, Vulkan or other compatible backend | Compatible runtime required |
 
-The backend depends on the installed llama.cpp binary and driver. CI runs offline tests only, once per push to main, using Python 3.15 on the three platforms.
+The backend depends on the installed llama.cpp binary and driver. CI runs offline tests using Python 3.15 on the three platforms, once per push to main except for changes limited to `extras/`.
 
 ## 📚 Documentation
 

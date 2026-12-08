@@ -6,10 +6,10 @@ from http.server import HTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
+from app import benchmark
+from app.json_store import read_json
+from app.settings import Settings
 from fake_inference_handler import FakeInferenceHandler
-from qwen_local import benchmark
-from qwen_local.json_store import read_json
-from qwen_local.settings import Settings
 
 
 class BenchmarkTests(unittest.TestCase):

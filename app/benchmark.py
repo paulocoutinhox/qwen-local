@@ -8,14 +8,14 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from qwen_local import server
-from qwen_local.hardware import memory_pressure, require_normal_pressure, swap_used_mib
-from qwen_local.inference import stream_events
-from qwen_local.json_store import write_json
-from qwen_local.local_http import connection
-from qwen_local.process_state import owned_state
-from qwen_local.profiles import OPTIMIZATION_FILE, PROFILE_NAMES, fingerprint
-from qwen_local.settings import PERFORMANCE_OVERRIDES, Settings
+from app import server
+from app.hardware import memory_pressure, require_normal_pressure, swap_used_mib
+from app.inference import stream_events
+from app.json_store import write_json
+from app.local_http import connection
+from app.process_state import owned_state
+from app.profiles import OPTIMIZATION_FILE, PROFILE_NAMES, fingerprint
+from app.settings import PERFORMANCE_OVERRIDES, Settings
 
 LONG_CONTEXT = "\n".join(f"def transform_{index}(value: int) -> int: return value + {index}" for index in range(90))
 PROMPTS = ("// C++23: implement a bounded thread-safe queue with condition variables.\n#include <mutex>\n", LONG_CONTEXT + "\n# Implement a registry of these transforms with validation and type hints.\n")

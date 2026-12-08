@@ -28,7 +28,7 @@ The server is loopback-only and unauthenticated; other local processes can conne
 
 ## Delivery scope
 
-The source repository contains no model weights, environment, benchmark report, cache or log. The CI workflow runs lint and offline tests using Python 3.15 only, with one job per OS (macOS, Windows and Ubuntu). A push to `main` starts one workflow run; newer runs cancel obsolete runs in the same concurrency group. The previous Python versions are not part of the matrix. See the Actions tab for the status of the actual commit. Real model downloads, Metal inference, memory telemetry, coding-agent compatibility and benchmark results require validation on target hardware. Hosted runner checks do not establish native inference performance.
+The source repository contains no model weights, environment, benchmark report, cache or log. The CI workflow runs lint and offline tests using Python 3.15 only, with one job per OS (macOS, Windows and Ubuntu). A push to `main` starts one workflow run unless all changed paths are under `extras/`. A push that changes both `extras/` and application code (or any other non-ignored path) still triggers validation. Newer runs cancel obsolete runs in the same concurrency group. The previous Python versions are not part of the matrix. See the Actions tab for the status of the actual commit. Real model downloads, Metal inference, memory telemetry, coding-agent compatibility and benchmark results require validation on target hardware. Hosted runner checks do not establish native inference performance.
 
 ## References
 

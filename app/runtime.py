@@ -5,9 +5,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from qwen_local.local_http import HOST
-from qwen_local.paths import GIB, ROOT
-from qwen_local.settings import Settings
+from app.local_http import HOST
+from app.paths import GIB, ROOT
+from app.settings import Settings
 
 
 def server_command(settings: Settings, model_path: Path) -> list[str]:

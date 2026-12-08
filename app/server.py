@@ -4,14 +4,14 @@ import sys
 import time
 from subprocess import Popen
 
-from qwen_local.hardware import require_normal_pressure
-from qwen_local.json_store import write_json
-from qwen_local.local_http import base_url, healthy, port_free
-from qwen_local.model_store import model_files
-from qwen_local.paths import LOG, ROOT, STATE
-from qwen_local.process_state import detached_options, owned_state, process_identity, terminate
-from qwen_local.runtime import runtime_check, runtime_environment, server_command
-from qwen_local.settings import Settings
+from app.hardware import require_normal_pressure
+from app.json_store import write_json
+from app.local_http import base_url, healthy, port_free
+from app.model_store import model_files
+from app.paths import LOG, ROOT, STATE
+from app.process_state import detached_options, owned_state, process_identity, terminate
+from app.runtime import runtime_check, runtime_environment, server_command
+from app.settings import Settings
 
 
 def launch_guard(pid: int, identity: str) -> None:
@@ -19,7 +19,7 @@ def launch_guard(pid: int, identity: str) -> None:
         return
 
     with LOG.open("a", encoding="utf-8") as log:
-        Popen([sys.executable, "-m", "qwen_local.guard", str(pid), identity], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        Popen([sys.executable, "-m", "app.guard", str(pid), identity], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
 
 def start(settings: Settings) -> dict | None:

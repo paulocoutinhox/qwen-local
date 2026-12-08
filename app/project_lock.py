@@ -2,7 +2,7 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from qwen_local.paths import RUNTIME
+from app.paths import RUNTIME
 
 if os.name == "nt":
     import msvcrt

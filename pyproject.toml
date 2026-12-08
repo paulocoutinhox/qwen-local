@@ -12,6 +12,7 @@ package = false
 [tool.ruff]
 line-length = 320
 target-version = "py315"
+extend-exclude = ["extras"]
 
 [tool.ruff.format]
 skip-magic-trailing-comma = true
@@ -21,4 +22,4 @@ select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.ruff.lint.isort]
 split-on-trailing-comma = false
-known-first-party = ["qwen_local", "fake_inference_handler"]
+known-first-party = ["app", "fake_inference_handler"]

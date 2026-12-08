@@ -46,7 +46,7 @@ def start(settings: Settings) -> dict | None:
     try:
         LOG.write_text("", encoding="utf-8")
         with LOG.open("a", encoding="utf-8") as log:
-            process = Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **detached_options(), env=runtime_environment())
+            process = Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **detached_options(), env=runtime_environment())
 
         identity = process_identity(process.pid)
         if not identity or process.poll() is not None:
@@ -85,6 +85,19 @@ def start(settings: Settings) -> dict | None:
                     process.wait(timeout=5)
 
             STATE.unlink(missing_ok=True)
+
+
+def restart(settings: Settings) -> None:
+    state = owned_state()
+    if state is not None:
+        if state["port"] != settings.port and not port_free(settings.port):
+            raise RuntimeError("Port already in use by another process. Choose another --port.")
+
+        runtime_check(settings)
+        model_files(settings)
+        stop(state)
+
+    start(settings)
 
 
 def stop(expected: dict | None = None) -> None:

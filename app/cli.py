@@ -26,8 +26,10 @@ from app.settings import Settings
 
 def run_client(settings: Settings, prompt: str | None, output: str | None) -> None:
     prompt = prompt if prompt is not None else input("Prompt: ")
+    path = Path(output).expanduser() if output else None
+    validate_request(prompt, path)
     server.require_ready(settings)
-    generate(settings, prompt, Path(output).expanduser() if output else None)
+    generate(settings, prompt, path)
 
 
 def demo(settings: Settings, prompt: str | None, output: str | None) -> None:
@@ -44,13 +46,13 @@ def demo(settings: Settings, prompt: str | None, output: str | None) -> None:
 def development_task(task: str) -> int:
     ruff = ["uvx", "ruff@0.17.0"]
     if task == "format":
-        subprocess.run([*ruff, "check", "--select", "I", "--fix", "."], check=True)
-        subprocess.run([*ruff, "format", "."], check=True)
+        subprocess.run([*ruff, "check", "--select", "I", "--fix", "."], check=True, cwd=ROOT)
+        subprocess.run([*ruff, "format", "."], check=True, cwd=ROOT)
     if task in ("lint", "check"):
-        subprocess.run([*ruff, "check", "."], check=True)
-        subprocess.run([*ruff, "format", "--check", "--diff", "."], check=True)
+        subprocess.run([*ruff, "check", "."], check=True, cwd=ROOT)
+        subprocess.run([*ruff, "format", "--check", "--diff", "."], check=True, cwd=ROOT)
     if task in ("test", "check"):
-        subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], check=True)
+        subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], check=True, cwd=ROOT)
 
     return 0
 
@@ -99,10 +101,12 @@ def main(argv: list[str] | None = None) -> int:
 
             environment.update(MODEL="small", QUANT="Q4_K_M", PROFILE=args.profile or "eco")
             settings = Settings.from_environment(environment=environment)
+            prompt = args.prompt if args.prompt is not None else "Write a C function that adds two integers."
+            validate_request(prompt, Path(args.output).expanduser() if args.output else None)
             runtime_check(settings)
             download(settings)
             with project_lock("server"):
-                demo(settings, args.prompt or "Write a C function that adds two integers.", args.output)
+                demo(settings, prompt, args.output)
 
             return 0
 
@@ -155,8 +159,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 settings = Settings.from_environment(environment=environment)
                 if args.task == "restart":
-                    server.stop()
-                    server.start(settings)
+                    server.restart(settings)
                 elif args.task == "start":
                     server.start(settings)
                 elif args.task == "run":

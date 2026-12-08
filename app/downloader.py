@@ -76,6 +76,10 @@ def download(settings: Settings) -> None:
             if partial.stat().st_size != entry["size"] or checksum(partial) != entry["sha256"]:
                 raise ValueError(f"Invalid download: {partial}. Remove this file and retry.")
 
+            with partial.open("rb") as file:
+                if file.read(4) != b"GGUF":
+                    raise ValueError(f"Invalid GGUF header: {partial}. Remove this file and retry.")
+
             partial.replace(final)
 
         model_files(settings)

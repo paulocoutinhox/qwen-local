@@ -25,6 +25,9 @@ def stream_events(response: Iterable[bytes], *, native: bool = False) -> Iterato
 
         if payload:
             event = json.loads(payload)
+            if not isinstance(event, dict):
+                raise ValueError("Expected a JSON object in the completion stream.")
+
             yield event
             if native and event.get("stop") is True:
                 return
@@ -49,7 +52,7 @@ def validate_request(prompt: str, output: Path | None) -> None:
     if not prompt.strip():
         raise ValueError("Prompt cannot be empty.")
 
-    if output is not None and output.exists():
+    if output is not None and (output.exists() or output.is_symlink()):
         raise FileExistsError(f"Output already exists: {output}")
 
 

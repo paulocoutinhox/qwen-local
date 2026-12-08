@@ -9,7 +9,7 @@ uv run main.py format
 uv run main.py check
 ```
 
-The offline tests cover existing model, lifecycle and inference paths plus profile resolution, native arguments, stale auto reports, native streaming benchmark metrics, sample eligibility, tie-breaking, cleanup after benchmark failure, pressure mapping, swap parsing and guard process identity checks. Tests use synthetic weights and HTTP responses; they do not prove model accuracy or native speed.
+The offline tests cover existing model, lifecycle and inference paths plus profile resolution, native arguments, stale auto reports, native streaming benchmark metrics, sample eligibility, tie-breaking, cleanup after benchmark failure, pressure mapping, swap parsing and guard process identity checks. Regression coverage also checks restart preflight, rejection of invalid prompts before downloading, invalid GGUF headers before publishing, malformed stream events and continuation after failed runtime checks during profile comparison. Tests use synthetic weights and HTTP responses; they do not prove model accuracy or native speed.
 
 ## Native acceptance
 

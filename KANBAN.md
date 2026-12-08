@@ -170,6 +170,7 @@ The macOS CI job failed because a running child was no longer recognized as the 
 - [ ] Verify the updated package and workflow on all three CI operating systems.
 - [x] Remove redundant CLI commands and Make aliases; consolidate hardware diagnostics and benchmark reporting.
 - [x] Pass explicit settings without mutating process environment; add regression tests.
+- [x] Correct the Ruff formatting failures from workflow 48085913592 and add regression checks for restart preflight, prompt validation, GGUF publication, stream payloads and benchmark failures.
 - [ ] Verify actual small-model inference on Windows and Linux; macOS native validation remains in KB-003.
 
 #### Attachments

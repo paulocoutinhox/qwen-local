@@ -25,6 +25,33 @@ class ServerTests(unittest.TestCase):
             cli.demo(Settings(), "test", None)
             stop.assert_not_called()
 
+    def test_restart_preserves_server_when_model_is_missing(self):
+        state = {"port": 8080}
+        with patch.object(server, "owned_state", return_value=state), patch.object(server, "runtime_check"), patch.object(server, "model_files", side_effect=FileNotFoundError("model missing")), patch.object(server, "stop") as stop, patch.object(server, "start") as start:
+            with self.assertRaisesRegex(FileNotFoundError, "model missing"):
+                server.restart(Settings())
+
+            stop.assert_not_called()
+            start.assert_not_called()
+
+    def test_restart_preserves_server_when_target_port_is_busy(self):
+        with patch.object(server, "owned_state", return_value={"port": 8080}), patch.object(server, "port_free", return_value=False), patch.object(server, "stop") as stop:
+            with self.assertRaisesRegex(RuntimeError, "Port already in use"):
+                server.restart(Settings(port=9090))
+
+            stop.assert_not_called()
+
+    def test_restart_validates_and_replaces_owned_server(self):
+        state = {"port": 8080}
+        settings = Settings()
+        manager = Mock()
+        with patch.object(server, "owned_state", return_value=state), patch.object(server, "runtime_check", manager.runtime_check), patch.object(server, "model_files", manager.model_files), patch.object(server, "stop", manager.stop), patch.object(server, "start", manager.start):
+            server.restart(settings)
+
+        self.assertEqual([call[0] for call in manager.mock_calls], ["runtime_check", "model_files", "stop", "start"])
+        manager.stop.assert_called_once_with(state)
+        manager.start.assert_called_once_with(settings)
+
     def test_reject_unowned_server(self):
         with patch.object(server, "owned_state", return_value=None), patch.object(server, "healthy", return_value=True), patch.object(server, "require_normal_pressure"):
             with self.assertRaisesRegex(RuntimeError, "Matching project server"):

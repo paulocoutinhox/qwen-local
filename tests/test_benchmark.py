@@ -1,4 +1,5 @@
 import os
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -50,6 +51,17 @@ class BenchmarkTests(unittest.TestCase):
                 benchmark.benchmark_profile(Settings())
 
             stop.assert_called_once_with(state)
+
+    def test_compare_continues_after_runtime_command_failure(self):
+        settings = Settings()
+        success = {"profile": settings.profile, "eligible": True, "score": 10}
+        failure = subprocess.CalledProcessError(1, ["llama-server", "--help"])
+        with patch.object(benchmark, "owned_state", return_value=None), patch.object(benchmark, "memory_pressure", return_value="normal"), patch.object(benchmark, "benchmark_profile", side_effect=[failure, success]):
+            results = benchmark.compare([settings, settings])
+
+        self.assertFalse(results[0]["eligible"])
+        self.assertIn("error", results[0])
+        self.assertEqual(results[1], success)
 
     def test_optimize_persists_measured_selection(self):
         results = [{"profile": name, "eligible": True, "score": score} for name, score in zip(benchmark.PROFILE_NAMES, [20, 40, 50, 48])]

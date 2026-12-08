@@ -31,6 +31,6 @@ uv run main.py run --model small --profile eco --prompt "Implement a C++ queue."
 uv run main.py stop
 ```
 
-Existing outputs are never overwritten. Stop the server before benchmarking or updating. Do not send other client requests during benchmarks. `run` requires matching settings. `smoke` selects the small model and eco unless a different profile is explicitly supplied.
+Existing outputs are never overwritten. Invalid prompts and existing output paths are rejected before smoke downloads or model startup. Restart checks the target port, runtime and model files before stopping an existing server; a subsequent native startup failure can still leave it stopped. Stop the server before benchmarking or updating. Do not send other client requests during benchmarks. `run` requires matching settings. `smoke` selects the small model and eco unless a different profile is explicitly supplied.
 
 `make setup` synchronizes uv; native installation is platform-specific. Other Make targets wrap the CLI without extra behavior. The optimizer prints its measurements and saves `.runtime/optimization.json`; read that file directly for historical results.

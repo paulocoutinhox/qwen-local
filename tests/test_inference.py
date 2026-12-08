@@ -19,6 +19,10 @@ class InferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "completion sentinel"):
             list(stream_events(io.BytesIO(b'data: {"choices": []}\n')))
 
+    def test_stream_rejects_non_object_json(self):
+        with self.assertRaisesRegex(ValueError, "Expected a JSON object"):
+            list(stream_events(io.BytesIO(b"data: []\n\ndata: [DONE]\n")))
+
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "result.txt"

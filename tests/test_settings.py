@@ -34,6 +34,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_cli_passes_options_without_mutating_environment(self):
         with patch.dict(os.environ, {"MODEL": "qwen4", "PORT": "8080"}, clear=True), patch.object(cli, "project_lock"), patch.object(cli.server, "start") as start:
+
             def check_environment(settings):
                 self.assertEqual(dict(os.environ), {"MODEL": "qwen4", "PORT": "8080"})
                 self.assertEqual((settings.model, settings.profile, settings.port), ("small", "eco", 9090))

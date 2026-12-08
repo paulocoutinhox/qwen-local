@@ -72,3 +72,16 @@ class ModelStoreTests(unittest.TestCase):
             downloader.download(self.settings)
 
         self.assertFalse((self.directory / self.names[0]).exists())
+
+    def test_non_gguf_partial_is_not_published_even_with_matching_checksum(self):
+        content = b"NOTGtest"
+        for name in self.names:
+            self.manifest["files"][name] = {"size": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+            (self.directory / f"{name}.part").write_bytes(content)
+
+        write_json(self.directory / "manifest.json", self.manifest)
+        with self.assertRaisesRegex(ValueError, "Invalid GGUF header"):
+            downloader.download(self.settings)
+
+        self.assertFalse((self.directory / self.names[0]).exists())
+        self.assertTrue((self.directory / f"{self.names[0]}.part").exists())

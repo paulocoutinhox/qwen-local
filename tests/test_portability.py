@@ -44,6 +44,7 @@ class PortabilityTests(unittest.TestCase):
 
     def test_smoke_uses_small_model_without_mutating_environment(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(cli, "runtime_check"), patch.object(cli, "download") as download, patch.object(cli, "project_lock"), patch.object(cli, "demo") as demo:
+
             def check_environment(settings):
                 self.assertEqual(dict(os.environ), {})
                 self.assertEqual(settings.model, "small")
@@ -57,6 +58,12 @@ class PortabilityTests(unittest.TestCase):
         settings = download.call_args.args[0]
         self.assertEqual((settings.model, settings.profile, settings.gpu_layers), ("small", "eco", 0))
         self.assertEqual(demo.call_args.args[0], settings)
+
+    def test_smoke_rejects_empty_prompt_before_downloading(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(cli, "runtime_check") as check, patch.object(cli, "download") as download:
+            self.assertEqual(cli.main(["smoke", "--prompt", ""]), 1)
+            check.assert_not_called()
+            download.assert_not_called()
 
     def test_windows_identity_and_shutdown_check(self):
         with patch.object(process_state.sys, "platform", "win32"), patch.object(process_state, "windows_process", return_value="123456 1048576"):

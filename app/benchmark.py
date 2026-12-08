@@ -3,6 +3,7 @@ import json
 import math
 import os
 import statistics
+import subprocess
 import sys
 import threading
 import time
@@ -115,7 +116,7 @@ def compare(settings_list: list[Settings]) -> list[dict]:
         print(f"Benchmark: {settings.profile}", flush=True)
         try:
             result = benchmark_profile(settings)
-        except (OSError, ValueError, KeyError, RuntimeError) as error:
+        except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
             result = {"profile": settings.profile, "eligible": False, "error": str(error)}
 
         results.append(result)

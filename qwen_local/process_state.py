@@ -9,12 +9,19 @@ from qwen_local.paths import STATE
 
 
 def process_identity(pid: int) -> str | None:
-    result = subprocess.run(["ps", "-ww", "-p", str(pid), "-o", "stat=", "-o", "lstart=", "-o", "command="], capture_output=True, text=True, timeout=5)
-    fields = result.stdout.strip().split(maxsplit=1)
-    if result.returncode or len(fields) != 2 or fields[0].startswith("Z"):
+    environment = {**os.environ, "LC_ALL": "C", "TZ": "UTC0"}
+    result = subprocess.run(["ps", "-p", str(pid), "-o", "stat=", "-o", "lstart="], capture_output=True, text=True, timeout=5, env=environment)
+    fields = result.stdout.split()
+    if result.returncode == 1 and not fields and not result.stderr.strip():
         return None
 
-    return fields[1]
+    if result.returncode or len(fields) != 6:
+        raise RuntimeError(f"Unable to read process identity for PID {pid}: {result.stderr.strip() or 'unexpected ps output'}")
+
+    if fields[0].startswith("Z"):
+        return None
+
+    return " ".join(fields[1:])
 
 
 def owned_state() -> dict | None:
@@ -57,5 +64,5 @@ def server_rss_mib() -> float | None:
 
         result = subprocess.run(["ps", "-p", str(pid), "-o", "rss="], capture_output=True, text=True, check=True, timeout=5)
         return int(result.stdout.strip()) / 1024
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError):
         return None

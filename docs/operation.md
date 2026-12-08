@@ -40,6 +40,6 @@ The monitor displays system-wide pressure and swap plus the owned server RSS (CP
 
 ## Troubleshooting
 
-If runtime flags are unavailable, update llama.cpp with Homebrew. Check `make logs` for errors involving KV quantization, MTP or GPU memory. Try `PROFILE=eco`, `KV_TYPE=f16`, `MTP=false` or the smaller `QUANT=UD-IQ2_M` as appropriate. Changing quantization requires a different download. If model files are corrupt, remove only the affected shard and rerun download. If auto is stale, rerun optimize. Avoid concurrent benchmarks and other inference clients.
+If Python 3.15 cannot be resolved, update uv with `brew upgrade uv` and rerun `make deps`. If runtime flags are unavailable, update llama.cpp with Homebrew. Check `make logs` for errors involving KV quantization, MTP or GPU memory. Try `PROFILE=eco`, `KV_TYPE=f16`, `MTP=false` or the smaller `QUANT=UD-IQ2_M` as appropriate. Changing quantization requires a different download. If model files are corrupt, remove only the affected shard and rerun download. If auto is stale, rerun optimize. Avoid concurrent benchmarks and other inference clients.
 
 For the direct native server and other coding tools, see [Integrations](integrations.md). If memory pressure is already warning or critical before startup, close heavy applications and check Activity Monitor; substantial existing swap usage is a reason to defer model loading, not to disable the guard.

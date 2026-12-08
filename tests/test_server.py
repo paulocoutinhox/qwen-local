@@ -70,6 +70,31 @@ class ServerTests(unittest.TestCase):
             child.wait.assert_called_once_with(timeout=15)
             self.assertFalse((path / "server.json").exists())
 
+    def test_start_rejects_identity_change_during_readiness(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary)
+            child = Mock(pid=123)
+            child.poll.return_value = None
+            replacements = {
+                "STATE": path / "server.json",
+                "LOG": path / "server.log",
+                "owned_state": Mock(return_value=None),
+                "port_free": Mock(return_value=True),
+                "model_files": Mock(return_value=[path / "model.gguf"]),
+                "runtime_check": Mock(),
+                "require_normal_pressure": Mock(),
+                "process_identity": Mock(side_effect=["first", "changed"]),
+                "healthy": Mock(return_value=True),
+                "launch_guard": Mock(),
+            }
+            with patch.multiple(server, **replacements), patch.object(server, "Popen", return_value=child):
+                with self.assertRaisesRegex(RuntimeError, "Server identity changed during startup"):
+                    server.start(Settings())
+
+            child.terminate.assert_called_once()
+            child.wait.assert_called_once_with(timeout=15)
+            self.assertFalse((path / "server.json").exists())
+
     def test_mismatched_settings_are_rejected(self):
         state = {"config": Settings(context=4096).server_settings(), "port": 8080}
         with patch.object(server, "owned_state", return_value=state):
@@ -116,6 +141,7 @@ class ServerTests(unittest.TestCase):
                 try:
                     state = server.start(settings)
                     self.assertIsNotNone(state)
+                    self.assertEqual(process_state.process_identity(state["pid"]), state["identity"])
                     self.assertIsNone(server.start(settings))
                     server.require_ready(settings)
                     server.stop(state)

@@ -2,7 +2,7 @@
 <p align="center">Run Qwen locally with Python, uv and llama.cpp, and connect your coding tools to a local API.</p>
 <p align="center">
   <a href="https://github.com/paulocoutinhox/qwen-local/actions/workflows/validate.yml"><img src="https://github.com/paulocoutinhox/qwen-local/actions/workflows/validate.yml/badge.svg?branch=main" alt="Validate"></a>
-  <img src="https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue?style=flat" alt="Python 3.12 and 3.13">
+  <img src="https://img.shields.io/badge/Python-3.15-blue?style=flat" alt="Python 3.15">
 </p>
 
 ## 🚀 Project
@@ -20,7 +20,7 @@ Qwen Local automates downloading quantized GGUF weights, starting a native llama
 
 ## 📦 Install
 
-Use an Apple Silicon Mac with [Homebrew](https://brew.sh), Git, Make, curl and a recent [llama.cpp](https://github.com/ggml-org/llama.cpp) build supporting Qwen 4. Reserve at least 40 GB of free SSD space for the default model and download headroom. Installation and the first download require internet access.
+Use an Apple Silicon Mac with [Homebrew](https://brew.sh), Git, Make, curl and a recent [llama.cpp](https://github.com/ggml-org/llama.cpp) build supporting Qwen 4. Reserve at least 40 GB of free SSD space for the default model and download headroom. Installation and the first download require internet access. The project uses Python 3.15; update uv if an older installation cannot resolve it.
 
 ```bash
 git clone https://github.com/paulocoutinhox/qwen-local.git
@@ -65,4 +65,4 @@ The managed inference workflow targets macOS on Apple Silicon. Linux is used for
 
 ## 📚 Documentation
 
-Read the [documentation index](docs/README.md) for configuration, profiles, commands, architecture, client integrations, troubleshooting and validation.
+Read the [documentation index](docs/README.md) for configuration, profiles, commands, architecture, client integrations, troubleshooting and validation. Track planned work in the [project Kanban](KANBAN.md).

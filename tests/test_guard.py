@@ -33,3 +33,8 @@ class GuardTests(unittest.TestCase):
         with patch.object(guard, "process_identity", side_effect=["owned", "owned", "owned", "different"]), patch.object(guard, "memory_pressure", return_value="critical"), patch.object(guard.time, "sleep"), patch.object(guard.os, "kill") as kill:
             guard.watch(123, "owned")
             kill.assert_not_called()
+
+    def test_guard_retries_inspection_failure_without_signaling(self):
+        with patch.object(guard, "process_identity", side_effect=[RuntimeError("unavailable"), "owned", "owned", "owned", RuntimeError("unavailable"), "different"]), patch.object(guard, "memory_pressure", return_value="critical"), patch.object(guard.time, "sleep"), patch.object(guard.os, "kill") as kill:
+            guard.watch(123, "owned")
+            kill.assert_not_called()

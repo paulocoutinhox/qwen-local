@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 PY := uv run --locked --no-sync python
-RUFF := uvx ruff@0.14.14
+RUFF := uvx ruff@0.17.0
 
 .PHONY: help install setup deps download verify start stop restart status logs run demo all test doctor clean format lint check profiles hardware monitor benchmark benchmark-all optimize performance command
 

@@ -64,6 +64,9 @@ def start(settings: Settings) -> dict | None:
 
             if healthy(settings.port):
                 require_normal_pressure()
+                if process.poll() is not None or process_identity(process.pid) != identity:
+                    raise RuntimeError(f"Server identity changed during startup. See {LOG}")
+
                 ready = True
                 print(f"Server ready: {base_url(settings.port)}/v1")
                 return state

@@ -49,4 +49,4 @@ def require_normal_pressure() -> None:
     if pressure not in ("normal", "unsupported"):
         swap = swap_used_mib()
         detail = f" | Swap used: {swap / 1024:.1f} GiB" if swap is not None else ""
-        raise RuntimeError(f"Memory pressure: {pressure}{detail}. Free system resources before starting inference; inspect make monitor.")
+        raise RuntimeError(f"Memory pressure: {pressure}{detail}. Free system resources before starting inference; inspect uv run main.py monitor.")

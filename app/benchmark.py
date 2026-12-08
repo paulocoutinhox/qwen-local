@@ -6,6 +6,7 @@ import statistics
 import sys
 import threading
 import time
+from collections.abc import Mapping
 from datetime import datetime, timezone
 
 from app import server
@@ -135,14 +136,15 @@ def select_profile(results: list[dict]) -> str:
     return next(name for name in PROFILE_NAMES if any(result["profile"] == name and result["score"] >= best * 0.97 for result in candidates))
 
 
-def optimize() -> None:
+def optimize(environment: Mapping[str, str] | None = None) -> None:
+    environment = os.environ if environment is None else environment
     if sys.platform != "darwin":
         raise RuntimeError("Automatic optimization requires macOS memory telemetry.")
 
-    if any(key in os.environ for key in PERFORMANCE_OVERRIDES):
+    if any(key in environment for key in PERFORMANCE_OVERRIDES):
         raise ValueError("Remove performance overrides before optimization.")
 
-    settings_list = [Settings.from_environment(name, overrides=False) for name in PROFILE_NAMES]
+    settings_list = [Settings.from_environment(name, overrides=False, environment=environment) for name in PROFILE_NAMES]
     quant = settings_list[0].quant
     before = fingerprint(quant)
     results = compare(settings_list)
@@ -155,4 +157,5 @@ def optimize() -> None:
     selected = select_profile(results)
     report = {"schema": 1, "quant": quant, "fingerprint": before, "selected": selected, "results": results, "created_at": datetime.now(timezone.utc).isoformat()}
     write_json(OPTIMIZATION_FILE, report)
-    print(f"Selected profile: {selected}. Run make start PROFILE=auto.")
+    print(f"Selected profile: {selected}. Report: {OPTIMIZATION_FILE}")
+    print("Use uv run main.py start --profile auto with the same model and quantization.")

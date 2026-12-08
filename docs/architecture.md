@@ -7,11 +7,11 @@ The native runtime owns inference and device acceleration. Python owns configura
 | File | Responsibility |
 | --- | --- |
 | `main.py` | Minimal entrypoint. |
-| `app/cli.py` | Parse tasks and own operation locks. |
+| `app/cli.py` | Parse tasks, merge CLI overrides into a local mapping and own operation locks. |
 | `config/profiles.toml` | Named profile values and shared defaults. |
 | `app/settings.py` | Merge and validate configuration. |
 | `app/profiles.py` | Load profiles and validate persisted auto selection. |
-| `app/hardware.py` | Read hardware, pressure and swap telemetry. |
+| `app/hardware.py` | Read hardware, pressure and swap telemetry for diagnostics, guard and benchmarks. |
 | `app/guard.py` | Watch one owned native server and request termination on critical pressure. |
 | `app/benchmark.py` | Native completion measurements, comparison and persisted selection. |
 | `app/downloader.py` | Download/resume model shards and publish verified files. |
@@ -28,7 +28,7 @@ The native runtime owns inference and device acceleration. Python owns configura
 ## Ownership and flow
 
 ```text
-Make + uv -> CLI -> Settings -> Runtime -> llama-server -> Metal
+uv -> CLI -> Settings -> Runtime -> llama-server -> Native backend
                 |                |              |
                 |                |              +-> guard (macOS)
                 |                +-> models/<quant>/

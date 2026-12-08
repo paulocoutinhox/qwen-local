@@ -42,8 +42,13 @@ class PortabilityTests(unittest.TestCase):
         self.assertIn(model_store.SMALL_REPO, fetch.call_args.args[0])
         self.assertEqual(model_store.remote_name(settings, names[0]), names[0])
 
-    def test_smoke_uses_small_model_and_restores_environment(self):
+    def test_smoke_uses_small_model_without_mutating_environment(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(cli, "runtime_check"), patch.object(cli, "download") as download, patch.object(cli, "project_lock"), patch.object(cli, "demo") as demo:
+            def check_environment(settings):
+                self.assertEqual(dict(os.environ), {})
+                self.assertEqual(settings.model, "small")
+
+            download.side_effect = check_environment
             self.assertEqual(cli.main(["smoke", "--gpu-layers", "0"]), 0)
             self.assertNotIn("MODEL", os.environ)
             self.assertNotIn("QUANT", os.environ)

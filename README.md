@@ -123,14 +123,14 @@ uv run main.py test
 uv run main.py check
 uv run main.py format
 uv run main.py profiles
-uv run main.py hardware
+uv run main.py doctor --model small
 uv run main.py monitor
 uv run main.py status
 uv run main.py logs
 uv run main.py command --model small --profile eco
 ```
 
-On macOS, `uv run main.py optimize --model qwen4` compares profiles and saves an eligible selection for `--profile auto`. Benchmark eligibility requires macOS pressure and swap telemetry. Make is optional and is not required on Windows.
+On macOS, `uv run main.py optimize --model qwen4` compares profiles and saves an eligible selection for `--profile auto`. Benchmark eligibility requires macOS pressure and swap telemetry. The optimization report is saved in `.runtime/optimization.json`. Make is optional; `make setup` synchronizes dependencies and other targets wrap the CLI.
 
 ## 🖥️ Platforms
 

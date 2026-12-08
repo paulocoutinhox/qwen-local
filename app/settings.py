@@ -1,4 +1,5 @@
 import os
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 
 from app.profiles import PROFILE_NAMES, optimized_profile, read_profiles
@@ -55,19 +56,20 @@ class Settings:
             raise ValueError("Invalid REASONING, KV_TYPE or MTP.")
 
     @classmethod
-    def from_environment(cls, profile: str | None = None, *, overrides: bool = True) -> "Settings":
-        name = profile or os.getenv("PROFILE", DEFAULTS["profile"])
-        model = os.getenv("MODEL", "qwen4")
+    def from_environment(cls, profile: str | None = None, *, overrides: bool = True, environment: Mapping[str, str] | None = None) -> "Settings":
+        environment = os.environ if environment is None else environment
+        name = profile or environment.get("PROFILE", DEFAULTS["profile"])
+        model = environment.get("MODEL", "qwen4")
         if model not in ("qwen4", "small"):
             raise ValueError(f"Unknown model: {model}")
 
-        quant = os.getenv("QUANT", DEFAULTS["quant"] if model == "qwen4" else "Q4_K_M")
+        quant = environment.get("QUANT", DEFAULTS["quant"] if model == "qwen4" else "Q4_K_M")
         if quant not in (QUANTIZATIONS if model == "qwen4" else ("Q4_K_M",)):
             raise ValueError(f"Unsupported quantization: {quant}")
 
         if name == "auto":
-            if any(os.getenv(key) is not None for key in PERFORMANCE_OVERRIDES):
-                raise ValueError("Auto profile cannot use performance overrides. Run make optimize or choose a named profile.")
+            if any(environment.get(key) is not None for key in PERFORMANCE_OVERRIDES):
+                raise ValueError("Auto profile cannot use performance overrides. Run uv run main.py optimize or choose a named profile.")
 
             name = optimized_profile(quant)
 
@@ -75,7 +77,7 @@ class Settings:
             raise ValueError(f"Unknown profile: {name}")
 
         values = dict(CONFIG[name])
-        values.update(profile=name, model=model, quant=quant, port=int(os.getenv("PORT", str(DEFAULTS["port"]))), temperature=DEFAULTS["temperature"], reasoning=DEFAULTS["reasoning"])
+        values.update(profile=name, model=model, quant=quant, port=int(environment.get("PORT", str(DEFAULTS["port"]))), temperature=DEFAULTS["temperature"], reasoning=DEFAULTS["reasoning"])
         if model == "small":
             values.update(mtp=False, kv_type="f16")
         if overrides:
@@ -93,8 +95,8 @@ class Settings:
                 "KV_TYPE": ("kv_type", str),
             }
             for variable, (field, convert) in converters.items():
-                if variable in os.environ:
-                    values[field] = convert(os.environ[variable])
+                if variable in environment:
+                    values[field] = convert(environment[variable])
 
         return cls(**values)
 

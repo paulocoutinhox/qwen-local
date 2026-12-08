@@ -13,15 +13,15 @@ from types import FrameType
 
 from app import benchmark, server
 from app.downloader import download
-from app.hardware import hardware_info, memory_pressure, swap_used_mib
+from app.hardware import memory_pressure, swap_used_mib
 from app.inference import generate, validate_request
 from app.model_store import model_files
 from app.paths import LOG, ROOT
 from app.process_state import server_rss_mib
-from app.profiles import OPTIMIZATION_FILE, PROFILE_NAMES
+from app.profiles import PROFILE_NAMES
 from app.project_lock import project_lock
 from app.runtime import doctor, runtime_check, server_command
-from app.settings import PERFORMANCE_OVERRIDES, Settings
+from app.settings import Settings
 
 
 def run_client(settings: Settings, prompt: str | None, output: str | None) -> None:
@@ -56,8 +56,8 @@ def development_task(task: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Download, serve and test Qwen locally.")
-    parser.add_argument("task", nargs="?", choices=("download", "verify", "start", "stop", "restart", "status", "run", "demo", "doctor", "profiles", "hardware", "monitor", "benchmark", "benchmark-all", "optimize", "performance", "command", "smoke", "test", "lint", "format", "check", "logs", "clean"))
+    parser = argparse.ArgumentParser(description="Download, serve and test Qwen locally.", epilog="Start with smoke for a small end-to-end test, start/stop for a persistent API, or check for offline development checks.")
+    parser.add_argument("task", nargs="?", choices=("download", "verify", "start", "stop", "restart", "status", "run", "demo", "doctor", "profiles", "monitor", "benchmark", "optimize", "command", "smoke", "test", "lint", "format", "check", "logs", "clean"))
     parser.add_argument("--model", choices=("qwen4", "small"))
     parser.add_argument("--profile", choices=(*PROFILE_NAMES, "auto"))
     parser.add_argument("--gpu-layers", type=int)
@@ -71,12 +71,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     options = {"MODEL": args.model, "PROFILE": args.profile, "GPU_LAYERS": args.gpu_layers, "QUANT": args.quant, "PORT": args.port}
-    previous = {key: os.environ.get(key) for key in options}
+    environment = dict(os.environ)
+    environment.update({key: str(value) for key, value in options.items() if value is not None})
     try:
-        for key, value in options.items():
-            if value is not None:
-                os.environ[key] = str(value)
-
         if args.task in ("test", "lint", "format", "check"):
             return development_task(args.task)
 
@@ -100,8 +97,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.model == "qwen4" or args.quant not in (None, "Q4_K_M"):
                 raise ValueError("Smoke requires the small model with Q4_K_M.")
 
-            os.environ.update(MODEL="small", QUANT="Q4_K_M", PROFILE=args.profile or "eco")
-            settings = Settings.from_environment()
+            environment.update(MODEL="small", QUANT="Q4_K_M", PROFILE=args.profile or "eco")
+            settings = Settings.from_environment(environment=environment)
             runtime_check(settings)
             download(settings)
             with project_lock("server"):
@@ -111,13 +108,9 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.task == "profiles":
             for name in PROFILE_NAMES:
-                print(json.dumps(asdict(Settings.from_environment(name, overrides=False))))
+                print(json.dumps(asdict(Settings.from_environment(name, overrides=False, environment=environment))))
 
-            print("auto: run make optimize to select a measured profile.")
-            return 0
-
-        if args.task == "hardware":
-            print(json.dumps(hardware_info(), indent=2))
+            print("auto: run uv run main.py optimize to select a measured profile (macOS).")
             return 0
 
         if args.task == "monitor":
@@ -125,19 +118,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Memory pressure: {memory_pressure()} | Swap used MiB: {swap_used_mib()} | Server RSS MiB: {server_rss_mib()}", flush=True)
                 time.sleep(3)
 
-        if args.task == "performance":
-            if not OPTIMIZATION_FILE.exists():
-                raise RuntimeError("No optimization report. Run make optimize.")
-
-            print(OPTIMIZATION_FILE.read_text(encoding="utf-8"))
-            return 0
-
         if args.task == "doctor":
-            doctor(Settings.from_environment())
+            doctor(Settings.from_environment(environment=environment))
             return 0
 
         if args.task in ("download", "verify"):
-            settings = Settings.from_environment("balanced", overrides=False)
+            settings = Settings.from_environment("balanced", overrides=False, environment=environment)
             if args.task == "download":
                 download(settings)
             else:
@@ -148,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.task == "command":
-            settings = Settings.from_environment()
+            settings = Settings.from_environment(environment=environment)
             with project_lock("download"):
                 command = server_command(settings, model_files(settings)[0])
                 print("& " + " ".join("'" + arg.replace("'", "''") + "'" for arg in command) if sys.platform == "win32" else shlex.join(command))
@@ -157,15 +143,9 @@ def main(argv: list[str] | None = None) -> int:
 
         with project_lock("server"):
             if args.task == "optimize":
-                benchmark.optimize()
-            elif args.task == "benchmark-all":
-                if any(key in os.environ for key in PERFORMANCE_OVERRIDES):
-                    raise ValueError("Remove performance overrides before comparing profiles.")
-
-                results = benchmark.compare([Settings.from_environment(name, overrides=False) for name in PROFILE_NAMES])
-                return 0 if len(results) == len(PROFILE_NAMES) and all("error" not in result for result in results) else 1
+                benchmark.optimize(environment)
             elif args.task == "benchmark":
-                result = benchmark.benchmark_profile(Settings.from_environment())
+                result = benchmark.benchmark_profile(Settings.from_environment(environment=environment))
                 print(json.dumps(result, indent=2))
                 return 0
             elif args.task == "stop":
@@ -173,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
             elif args.task == "status":
                 server.status()
             else:
-                settings = Settings.from_environment()
+                settings = Settings.from_environment(environment=environment)
                 if args.task == "restart":
                     server.stop()
                     server.start(settings)
@@ -190,12 +170,6 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
-    finally:
-        for key, value in previous.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
 
     return 0
 

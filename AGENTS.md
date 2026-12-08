@@ -6,7 +6,7 @@ Manage local GGUF downloads, native llama.cpp lifecycle and streaming chat. Pyth
 
 ## Architecture
 
-Keep the entrypoint minimal and put the application package in `app/`. Separate model manifests, downloads, settings, process ownership, runtime flags, HTTP and benchmarks. See [architecture](docs/architecture.md). Profiles live in `config/profiles.toml`. The Mac memory guard and automatic selection require native macOS telemetry. Windows process inspection and shutdown use PowerShell. Never signal a PID without checking ownership. Keep the unauthenticated endpoint on loopback.
+Keep the entrypoint minimal and put the application package in `app/`. Separate model manifests, downloads, settings, process ownership, runtime flags, HTTP and benchmarks. See [architecture](docs/architecture.md). Profiles live in `config/profiles.toml`. Keep one CLI command per useful operation; do not introduce aliases or mutate the process environment to pass options. Make only wraps the same CLI and synchronizes dependencies. The Mac memory guard and automatic selection require native macOS telemetry. Windows process inspection and shutdown use PowerShell. Never signal a PID without checking ownership. Keep the unauthenticated endpoint on loopback.
 
 ## Development
 

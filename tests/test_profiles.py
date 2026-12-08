@@ -38,7 +38,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_auto_requires_report(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(profiles, "OPTIMIZATION_FILE", Path(temporary) / "report.json"):
-            with self.assertRaisesRegex(RuntimeError, "make optimize"):
+            with self.assertRaisesRegex(RuntimeError, "main.py optimize"):
                 profiles.optimized_profile("UD-IQ3_XXS")
 
     def test_auto_rejects_stale_report(self):

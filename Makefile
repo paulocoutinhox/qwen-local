@@ -2,19 +2,13 @@
 UV := uv
 PY := $(UV) run --locked main.py
 
-.PHONY: help setup install deps download verify start stop restart status logs run demo smoke all test doctor clean format lint check profiles hardware monitor benchmark benchmark-all optimize performance command
+.PHONY: help setup download verify start stop restart status logs run demo smoke test doctor clean format lint check profiles monitor benchmark optimize command
 
 help:
 	$(PY) --help
 
-install setup deps:
+setup:
 	$(UV) sync --locked
 
-all: setup
-	$(PY) smoke
-
-download verify start stop restart status logs run demo smoke test doctor format lint check profiles hardware monitor benchmark benchmark-all optimize performance command:
+download verify start stop restart status logs run demo smoke test doctor format lint check profiles monitor benchmark optimize command clean:
 	$(PY) $@
-
-clean:
-	$(PY) clean

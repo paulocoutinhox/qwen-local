@@ -30,14 +30,14 @@ def fingerprint(quant: str) -> dict:
 
 def optimized_profile(quant: str) -> str:
     if not OPTIMIZATION_FILE.exists():
-        raise RuntimeError("No auto profile. Run make optimize first.")
+        raise RuntimeError("No auto profile. Run uv run main.py optimize first.")
 
     result = read_json(OPTIMIZATION_FILE)
     if result.get("schema") != 1 or result.get("quant") != quant or result.get("fingerprint") != fingerprint(quant):
-        raise RuntimeError("Auto profile is outdated. Run make optimize again.")
+        raise RuntimeError("Auto profile is outdated. Run uv run main.py optimize again.")
 
     selected = result.get("selected")
     if selected not in PROFILE_NAMES:
-        raise ValueError("Invalid optimized profile. Run make optimize again.")
+        raise ValueError("Invalid optimized profile. Run uv run main.py optimize again.")
 
     return selected

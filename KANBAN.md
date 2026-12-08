@@ -168,6 +168,8 @@ The macOS CI job failed because a running child was no longer recognized as the 
 - [x] Rename the application package to `app` and update imports, tests, subprocess commands, cleanup and documentation.
 - [x] Exclude `extras/` from workflow triggers for asset-only pushes and from Ruff discovery.
 - [ ] Verify the updated package and workflow on all three CI operating systems.
+- [x] Remove redundant CLI commands and Make aliases; consolidate hardware diagnostics and benchmark reporting.
+- [x] Pass explicit settings without mutating process environment; add regression tests.
 - [ ] Verify actual small-model inference on Windows and Linux; macOS native validation remains in KB-003.
 
 #### Attachments

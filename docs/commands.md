@@ -13,11 +13,10 @@ Run from the repository root after installing uv and llama.cpp as described in t
 | `run` | Stream chat with matching active settings. |
 | `demo` | Start, stream and stop if started by demo. |
 | `command` | Print native server command without launching it. |
-| `doctor` / `hardware` | Diagnose runtime and hardware. |
+| `doctor` | Diagnose runtime, hardware and memory. |
 | `profiles` / `monitor` | Print profiles or monitor resources. |
-| `benchmark` / `benchmark-all` | Measure one or all profiles. |
-| `optimize` | Persist measured selection (macOS). |
-| `performance` | Print historical optimization report. |
+| `benchmark` | Measure one selected profile. |
+| `optimize` | Compare profiles, print measurements and save the selection (macOS). |
 | `format` / `lint` / `test` / `check` | Development checks. |
 | `clean` | Remove local Python and Ruff caches; preserve weights, logs, outputs and environment. |
 
@@ -34,4 +33,4 @@ uv run main.py stop
 
 Existing outputs are never overwritten. Stop the server before benchmarking or updating. Do not send other client requests during benchmarks. `run` requires matching settings. `smoke` selects the small model and eco unless a different profile is explicitly supplied.
 
-`make all` synchronizes dependencies and runs the small smoke test. `make install`, `make setup` and `make deps` synchronize uv; native installation is platform-specific. Other Make targets wrap the CLI.
+`make setup` synchronizes uv; native installation is platform-specific. Other Make targets wrap the CLI without extra behavior. The optimizer prints its measurements and saves `.runtime/optimization.json`; read that file directly for historical results.

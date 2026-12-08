@@ -25,6 +25,23 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("127.0.0.1", command)
         self.assertNotIn("--mlock", command)
 
+    def test_explicit_environment_does_not_mutate_process_environment(self):
+        with patch.dict(os.environ, {"MODEL": "qwen4", "PORT": "8080"}, clear=True):
+            settings = Settings.from_environment(environment={"MODEL": "small", "PROFILE": "eco", "PORT": "9090"})
+            self.assertEqual(dict(os.environ), {"MODEL": "qwen4", "PORT": "8080"})
+
+        self.assertEqual((settings.model, settings.profile, settings.port), ("small", "eco", 9090))
+
+    def test_cli_passes_options_without_mutating_environment(self):
+        with patch.dict(os.environ, {"MODEL": "qwen4", "PORT": "8080"}, clear=True), patch.object(cli, "project_lock"), patch.object(cli.server, "start") as start:
+            def check_environment(settings):
+                self.assertEqual(dict(os.environ), {"MODEL": "qwen4", "PORT": "8080"})
+                self.assertEqual((settings.model, settings.profile, settings.port), ("small", "eco", 9090))
+
+            start.side_effect = check_environment
+            self.assertEqual(cli.main(["start", "--model", "small", "--profile", "eco", "--port", "9090"]), 0)
+            start.assert_called_once()
+
     def test_invalid_settings(self):
         for environment in ({"CONTEXT": "1024"}, {"QUANT": "../escape"}, {"PORT": "0"}, {"TEMPERATURE": "nan"}, {"THREADS": "0"}):
             with self.subTest(environment=environment), patch.dict(os.environ, environment, clear=True), self.assertRaises(ValueError):

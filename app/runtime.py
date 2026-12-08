@@ -1,10 +1,11 @@
+import json
 import os
-import platform
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from app.hardware import hardware_info, memory_pressure, swap_used_mib
 from app.local_http import HOST
 from app.paths import GIB, ROOT
 from app.settings import Settings
@@ -48,10 +49,9 @@ def runtime_environment() -> dict[str, str]:
 
 
 def doctor(settings: Settings | None = None) -> None:
-    print(f"Python: {sys.version.split()[0]} | Architecture: {platform.machine()}")
+    print(f"Python: {sys.version.split()[0]}")
+    print(json.dumps(hardware_info(), indent=2))
+    print(f"Memory pressure: {memory_pressure()} | Swap used MiB: {swap_used_mib()}")
     print(f"Free disk: {shutil.disk_usage(ROOT).free / GIB:.1f} GiB", flush=True)
     runtime_check(settings)
     subprocess.run(["llama-server", "--version"], check=True, timeout=30, env=runtime_environment())
-    if sys.platform == "darwin":
-        subprocess.run(["sysctl", "hw.memsize", "vm.swapusage"], check=True, timeout=10)
-        subprocess.run(["memory_pressure", "-Q"], check=True, timeout=10)

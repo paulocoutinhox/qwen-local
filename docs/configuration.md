@@ -39,7 +39,7 @@ All profiles use a single slot. The qwen4 model also requests Flash Attention, m
 | `PROMPT` | Optional input to run/demo. |
 | `OUTPUT` | Optional new output file. |
 
-`auto` rejects overrides affecting native inference performance; `PORT`, `MAX_TOKENS` and `TEMPERATURE` remain adjustable. Quantization must match the optimization report. Benchmark-all and optimize also reject performance overrides, ensuring comparison of the named profiles. Changing a native setting requires a restart. Download and verify depend on `QUANT`, not the active profile.
+`auto` rejects overrides affecting native inference performance; `PORT`, `MAX_TOKENS` and `TEMPERATURE` remain adjustable. Quantization must match the optimization report. Optimize also rejects performance overrides, ensuring comparison of the named profiles. Changing a native setting requires a restart. Download and verify depend on `MODEL` and `QUANT`, not the active profile. CLI options are merged into a local settings mapping; the process environment is never modified.
 
 ```bash
 uv run main.py demo --model small --profile eco --gpu-layers 0

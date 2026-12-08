@@ -26,16 +26,16 @@ def start(settings: Settings) -> dict | None:
     state = owned_state()
     if state:
         if state["config"] != settings.server_settings():
-            raise RuntimeError("Server uses different settings. Run make restart.")
+            raise RuntimeError("Server uses different settings. Run uv run main.py restart.")
 
         if not healthy(state["port"]):
-            raise RuntimeError("Existing server is not ready. Check make logs or restart.")
+            raise RuntimeError("Existing server is not ready. Check uv run main.py logs or restart.")
 
         print("Server already running.")
         return None
 
     if not port_free(settings.port):
-        raise RuntimeError("Port already in use by another process. Choose another PORT.")
+        raise RuntimeError("Port already in use by another process. Choose another --port.")
 
     require_normal_pressure()
     runtime_check(settings)
@@ -112,4 +112,4 @@ def require_ready(settings: Settings) -> None:
     require_normal_pressure()
     state = owned_state()
     if not state or state["config"] != settings.server_settings() or not healthy(settings.port):
-        raise RuntimeError("Matching project server is not ready. Run make start or make restart.")
+        raise RuntimeError("Matching project server is not ready. Run uv run main.py start or restart.")
